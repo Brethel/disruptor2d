@@ -8,7 +8,8 @@ Last updated: 2026-05-15 (conditional demo spike)
 
 - Repository initialized with minimal directory layout per `docs/AGENTS.md` §4.
 - Maintainer approved proceeding on a **conditional standalone Phaser path**: YouTube integration points may be mocked/stubbed; no YouTube-ready claim, live SDK, portal/Test Suite/device evidence, or external network calls.
-- Guinea-pig game `Courier Chaos` is in progress in `examples/arcade/`. It currently uses a temporary typed-array JS simulation baseline and local Playables-host stubs; the Blood/WASM probe remains separate.
+- Guinea-pig game `Courier Chaos` is in `examples/arcade/` (Phaser 4 + temporary typed-array JS simulation baseline + local Playables-host stubs). Blood/WASM is not connected to the demo yet.
+- T03 minimal Blood core exists in `core/` (`main.blood`, compiled `disruptor2d_core.wasm`) and passes movement/overlap/determinism fixture tests in Node (`core/test-core.mjs`). T04 adapter wiring still pending.
 - G0 toolchain probe passed (minimal): Blood `v0.0.26` + `wasm-ld 23.1.8` installed; tiny WASM probe compiled and executed in Node + headless Chrome (`docs/engineering/probes/g0-wasm/`). G0-YT is deferred/conditional; G0-AX is still conditional pending contract validation.
 - No external platform access, SDK, or certification evidence collected. G0-YT policy draft exists (`docs/engineering/g0-yt.md`); actual Test Suite/portal/SDK/device/CSP-WASM evidence is NOT RUN / deferred.
 - G0-AX schema validation and a WASM-backed contract probe remain outstanding. The current game exercises only a temporary JS baseline.
@@ -33,8 +34,8 @@ Last updated: 2026-05-15 (conditional demo spike)
 | YT01 | Days 1–2 | T01 WASM probe (policy review parallel from Day 1) | Platform engineer (`hc` yt01-scout) | DRAFT COMPLETE (policy review) | G0-YT policy matrix drafted in `docs/engineering/g0-yt.md` (CONDITIONAL; blockers remain). SDK/Test Suite access, CSP WASM probe, device evidence still NOT RUN/BLOCKED. |
 | AX01 | Days 1–2 | none; genuine probe after T01 | Orchestrator (manual fallback) | DRAFT COMPLETE (probe blocked) | `docs/engineering/g0-ax.md` (AX01 section), `docs/agent/contracts/capabilities.schema.json`, `docs/agent/contracts/diagnostic.schema.json`, `docs/agent/consumer-contract.md`. Executable probe blocked by G0. |
 | TTP01 | Days 1–2 | none; freeze at T02 | TTP evaluator (`hc` ttp01-draft) | DRAFT COMPLETE (dry-run prereg only) | Deliverables: `bench/token-to-playable/README.md`, `protocol.md`, `plan.json` (`dryRunOnly:true`, `liveRunsAuthorized:false`), `rubric.md`, `acceptance.template.json`; TTP01 section in `docs/engineering/g0-ax.md`. No live model runs, no fabricated results. Maintainer spend approval recorded as dry-run only. |
-| T02 | Days 1–2 | T01; gate decisions recorded | Orchestrator | IN PROGRESS (conditional scope) | Freeze minimal JS consumer API and mock-host interface for guinea-pig slice. Official YouTube SDK/platform contract is deferred; official checks remain NOT RUN. |
-| T03 | Days 2–4 | T02 | Core engineer | NOT STARTED | Blood body storage, fixed-step integration, AABB overlaps/events; core fixture tests. JS demo baseline is temporary and must not be presented as Blood/WASM. |
+| T02 | Days 1–2 | T01; gate decisions recorded | Orchestrator | DONE (provisional, slice-scoped) | `docs/engineering/t02-contract-freeze.md` freezes Courier Chaos API/units/handles/overlaps/diagnostics/backend rule/mock-host seam. JS baseline is reference; WASM parity unproven; official YT SDK deferred. |
+| T03 | Days 2–4 | T02 | Core engineer | IN PROGRESS (minimal) | `core/main.blood` + `core/disruptor2d_core.wasm` export slice-based step/overlap functions; `core/test-core.mjs` passes movement, overlap, determinism fixtures. Still missing: full body-store/error contract in core ABI, adapter integration, browser harness parity. |
 | T04 | Days 2–4 | T02 | Bindings engineer | NOT STARTED | Connect JS API to Blood WASM, loader and memory tests; browser harness. |
 | T05 | Days 2–5 | T02 | Demo/bench engineer | IN PROGRESS | `Courier Chaos` Phaser shell + JS baseline + local host stub; add build/tests. Benchmark runner remains separate/not implemented. |
 | YT02 | Days 2–5 | T02 | Platform engineer | CONDITIONAL / MOCK ONLY | Local lifecycle/audio/save stub only. No official SDK adapter, portal, CSP, privacy, or compliance pass claim. |
@@ -57,10 +58,9 @@ Last updated: 2026-05-15 (conditional demo spike)
 
 ## Next actions (conditional standalone scope approved)
 
-1. **T02:** finish and record the provisional consumer API and mock-host seam used by `Courier Chaos`; keep the API explicitly draft until Blood/WASM parity is proven. YouTube SDK remains out of scope.
-2. **T05:** finish the local playable demo, package scripts, and unit/browser smoke checks. The current backend is a typed-array JS baseline, not the Blood core.
-3. **T03/T04:** implement the scoped Blood AABB core and JS/WASM bindings behind the demo API; preserve the JS backend as the comparison path. Verify output and memory safety.
+1. **T03 (next):** implement the scoped Blood AABB core for the T02 fixture set (`docs/engineering/t02-contract-freeze.md`): fixed-step movement, overlap detection, deterministic outputs. Keep scope minimal.
+2. **T04:** build JS/WASM loader + adapter behind the same API; run parity tests against the JS baseline in Node and browser. Keep JS baseline selectable.
+3. **T05:** add a small headless smoke/parity command for `Courier Chaos` (no browser-only assumptions for core logic) and keep the Phaser demo playable.
 4. **G1:** run deterministic/collision/lifecycle tests on both backends and fix differences before performance measurement.
-5. **G2:** freeze workload/hardware and report Phaser, optimized JS, and Blood/WASM results separately. Do not claim a win before results.
-6. **Platform:** keep YT02/YT03 official checks NOT RUN until access exists. Local mocks only; no YouTube-ready/certification claim.
-7. **TTP:** dry-run only; revisit live evaluation in v2.
+5. **G2:** freeze workload/hardware and report Phaser, optimized JS, and Blood/WASM results separately. No win claim before results.
+6. **Platform/TTP:** keep YT official checks NOT RUN and TTP dry-run only.

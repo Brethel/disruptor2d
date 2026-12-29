@@ -1,0 +1,8 @@
+Package {
+    name: "disruptor2d-core"
+    src: "."
+    entry: "d2d.core.root"
+    caps: []
+    test_caps: []
+    ffi: Ffi { symbols: ["d2d_*"] }
+}

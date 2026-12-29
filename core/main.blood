@@ -1,0 +1,72 @@
+namespace d2d.core
+
+/// Fixed-step integration: x += vx * dt, y += vy * dt for active dynamic bodies.
+@export("d2d_step")
+pub fn step(mut x: [f64], mut y: [f64], vx: [f64], vy: [f64], active: [u8], dynamic: [u8], count: u32, dt: f64, steps: u32) -> u32 {
+    let n = count.to_u64()
+    let total = steps.to_u64()
+    loop (s: u64 = 0) {
+        if s >= total {
+            break 0
+        } else {
+            loop (i: u64 = 0) {
+                if i >= n {
+                    break
+                } else {
+                    if active[i] == 1 && dynamic[i] == 1 {
+                        x[i] = x[i] + vx[i] * dt
+                        y[i] = y[i] + vy[i] * dt
+                    }
+                    continue(i + 1)
+                }
+            }
+            continue(s + 1)
+        }
+    }
+}
+
+/// Detect AABB overlaps. Writes normalized (min,max) handle pairs (1-based) into out_a/out_b.
+/// Returns overlap count (saturates at out_cap).
+@export("d2d_detect_overlaps")
+pub fn detect_overlaps(x: [f64], y: [f64], hw: [f64], hh: [f64], active: [u8], dynamic: [u8], count: u32, mut out_a: [u32], mut out_b: [u32], out_cap: u32) -> u32 {
+    let n = count.to_u64()
+    let cap = out_cap.to_u64()
+    loop (i: u64 = 0, found: u64 = 0) {
+        if i >= n {
+            break found.to_u32()
+        } else {
+            if active[i] != 1 {
+                continue(i + 1, found)
+            } else {
+                let next = loop (j: u64 = i + 1, f: u64 = found) {
+                    if j >= n {
+                        break f
+                    } else {
+                        if active[j] != 1 || (dynamic[i] != 1 && dynamic[j] != 1) {
+                            continue(j + 1, f)
+                        } else {
+                            let dx = x[i] - x[j]
+                            let adx = if dx < 0.0 { 0.0 - dx } else { dx }
+                            let dy = y[i] - y[j]
+                            let ady = if dy < 0.0 { 0.0 - dy } else { dy }
+                            if adx < hw[i] + hw[j] && ady < hh[i] + hh[j] {
+                                if f < cap {
+                                    out_a[f] = (i + 1).to_u32()
+                                    out_b[f] = (j + 1).to_u32()
+                                }
+                                continue(j + 1, f + 1)
+                            } else {
+                                continue(j + 1, f)
+                            }
+                        }
+                    }
+                }
+                continue(i + 1, next)
+            }
+        }
+    }
+}
+
+/// Keep-alive root.
+@export("d2d_root")
+pub fn root() -> u32 { 1 }
