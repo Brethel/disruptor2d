@@ -2,8 +2,8 @@ import './style.css';
 import { createMockPlayablesHost } from './mock-playables-host.js';
 import { createWasmWorld } from './simulation-wasm.js';
 import { createWorld as createJsWorld } from './simulation.js';
-import { GameSession } from './game-session.js';
-import { createCanvasRenderer } from './platform/render-canvas.js';
+import { SurvivorSession } from './survivor-session.js';
+import { createSurvivorRenderer } from './platform/render-survivor.js';
 import { createInput } from './platform/input.js';
 import { createRuntime } from './platform/runtime.js';
 
@@ -16,14 +16,8 @@ const host = createMockPlayablesHost();
 const backend = new URLSearchParams(location.search).get('backend') === 'js' ? 'js-baseline' : 'blood-wasm';
 const createSimulationWorld = backend === 'blood-wasm' ? createWasmWorld : createJsWorld;
 
-pauseButton.addEventListener('click', () => {
-  host.mockPause();
-  status.textContent = 'Host: mock pause signal sent';
-});
-resumeButton.addEventListener('click', () => {
-  host.mockResume();
-  status.textContent = 'Host: mock resume signal sent';
-});
+pauseButton.addEventListener('click', () => { host.mockPause(); status.textContent = 'Host: mock pause signal sent'; });
+resumeButton.addEventListener('click', () => { host.mockResume(); status.textContent = 'Host: mock resume signal sent'; });
 audioButton.addEventListener('click', () => {
   const enabled = !host.isAudioEnabled();
   host.mockSetAudioEnabled(enabled);
@@ -31,13 +25,13 @@ audioButton.addEventListener('click', () => {
   status.textContent = `Host: mock audio ${enabled ? 'enabled' : 'muted'} (game has no audio)`;
 });
 
-const renderer = createCanvasRenderer(canvas);
+const renderer = createSurvivorRenderer(canvas);
 const input = createInput(canvas);
 const runtime = createRuntime({
   host,
   renderer,
   input,
-  createSession: () => new GameSession({ host, createSimulationWorld }).start(),
+  createSession: () => new SurvivorSession({ host, createSimulationWorld }).start(),
   onMetrics: (m) => {
     status.textContent = `Host: running · backend: ${backend} · shell: canvas · avg sim ${m.avgSimMs.toFixed(3)}ms/frame · bodies ${m.bodies}`;
   },

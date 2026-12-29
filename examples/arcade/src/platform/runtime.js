@@ -1,5 +1,4 @@
 import { MAX_FRAME_DT } from './contract.js';
-import { WIDTH, HEIGHT } from '../game-session.js';
 
 export function createRuntime({ createSession, renderer, input, host, onMetrics, documentRef = globalThis.document }) {
   let session = null;
@@ -16,10 +15,12 @@ export function createRuntime({ createSession, renderer, input, host, onMetrics,
     const canvas = renderer.canvas;
     const parent = canvas.parentElement;
     if (!parent) return;
-    const maxWidth = parent.clientWidth || WIDTH;
-    const scale = Math.min(1, maxWidth / WIDTH);
-    canvas.style.width = `${Math.floor(WIDTH * scale)}px`;
-    canvas.style.height = `${Math.floor(HEIGHT * scale)}px`;
+    const w = renderer.width || canvas.width;
+    const h = renderer.height || canvas.height;
+    const maxWidth = parent.clientWidth || w;
+    const scale = Math.min(1, maxWidth / w);
+    canvas.style.width = `${Math.floor(w * scale)}px`;
+    canvas.style.height = `${Math.floor(h * scale)}px`;
   }
 
   function frame(time) {
