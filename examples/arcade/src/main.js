@@ -1,14 +1,20 @@
 import './style.css';
-import { createCourierGame } from './game.js';
 import { createMockPlayablesHost } from './mock-playables-host.js';
 import { createWasmWorld } from './simulation-wasm.js';
+import { createWorld as createJsWorld } from './simulation.js';
+import { GameSession } from './game-session.js';
+import { createCanvasRenderer } from './platform/render-canvas.js';
+import { createInput } from './platform/input.js';
+import { createRuntime } from './platform/runtime.js';
 
 const status = document.querySelector('#host-status');
 const pauseButton = document.querySelector('#mock-pause');
 const resumeButton = document.querySelector('#mock-resume');
 const audioButton = document.querySelector('#mock-audio');
+const canvas = document.querySelector('#game');
 const host = createMockPlayablesHost();
 const backend = new URLSearchParams(location.search).get('backend') === 'js' ? 'js-baseline' : 'blood-wasm';
+const createSimulationWorld = backend === 'blood-wasm' ? createWasmWorld : createJsWorld;
 
 pauseButton.addEventListener('click', () => {
   host.mockPause();
@@ -25,11 +31,18 @@ audioButton.addEventListener('click', () => {
   status.textContent = `Host: mock audio ${enabled ? 'enabled' : 'muted'} (game has no audio)`;
 });
 
-createCourierGame({
+const renderer = createCanvasRenderer(canvas);
+const input = createInput(canvas);
+const runtime = createRuntime({
   host,
-  createSimulationWorld: backend === 'blood-wasm' ? createWasmWorld : undefined,
-  onHostReady() {
-    status.textContent = `Host: lifecycle ready (local mock only) · backend: ${backend}`;
-  },
+  renderer,
+  input,
+  createSession: () => new GameSession({ host, createSimulationWorld }).start(),
 });
+
 status.textContent = `Host: loading (${backend})`;
+runtime.start().then(() => {
+  status.textContent = `Host: lifecycle ready (local mock only) · backend: ${backend}`;
+}).catch((error) => {
+  status.textContent = `Host: failed to start (${error?.message ?? error})`;
+});
