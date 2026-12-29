@@ -38,6 +38,9 @@ const runtime = createRuntime({
   renderer,
   input,
   createSession: () => new GameSession({ host, createSimulationWorld }).start(),
+  onMetrics: (m) => {
+    status.textContent = `Host: running · backend: ${backend} · shell: canvas · avg sim ${m.avgSimMs.toFixed(3)}ms/frame · bodies ${m.bodies}`;
+  },
 });
 
 status.textContent = `Host: loading (${backend})`;

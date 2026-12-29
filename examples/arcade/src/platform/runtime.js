@@ -1,13 +1,16 @@
 import { MAX_FRAME_DT } from './contract.js';
 import { WIDTH, HEIGHT } from '../game-session.js';
 
-export function createRuntime({ createSession, renderer, input, host, documentRef = globalThis.document }) {
+export function createRuntime({ createSession, renderer, input, host, onMetrics, documentRef = globalThis.document }) {
   let session = null;
   let rafId = 0;
   let lastTime = 0;
   let paused = false;
   let stopped = false;
   let unsubscribers = [];
+  let frameCount = 0;
+  let simMsTotal = 0;
+  let frameMsTotal = 0;
 
   function resize() {
     const canvas = renderer.canvas;
@@ -30,8 +33,16 @@ export function createRuntime({ createSession, renderer, input, host, documentRe
       void restart();
       return;
     }
+    const t0 = performance.now();
     session.update(dt, intent);
+    const simMs = performance.now() - t0;
     renderer.render(session.snapshot());
+    frameCount++;
+    simMsTotal += simMs;
+    frameMsTotal += dt * 1000;
+    if (onMetrics && frameCount % 60 === 0) {
+      onMetrics({ frame: frameCount, avgSimMs: simMsTotal / frameCount, avgFrameMs: frameMsTotal / frameCount, bodies: session.snapshot().parcels.length + session.snapshot().bots.length + 1 });
+    }
   }
 
   async function restart() {
