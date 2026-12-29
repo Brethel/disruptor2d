@@ -31,7 +31,7 @@ npm run demo
 
 Open the local URL printed by Vite. Use arrow keys/WASD or drag in the arena. The mock host controls intentionally simulate lifecycle/audio signals only; they are not the YouTube SDK.
 
-The demo defaults to the JS simulation baseline. Add `?backend=wasm` to load the Blood/WASM core adapter (same T02 slice API, parity-tested in Node and smoke-loaded in headless Chrome).
+The demo defaults to the Blood/WASM backend (simulation state in WASM linear memory, Blood step/overlap math). Add `?backend=js` to use the JS baseline reference. Both paths share the same T02 slice API and are parity-tested in Node.
 
 Create a production build with `npm run build` (output: `dist/arcade/`). Phaser currently makes the JS bundle larger than Vite's default warning threshold; this demo build has not been checked against Playables package limits.
 

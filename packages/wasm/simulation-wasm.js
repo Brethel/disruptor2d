@@ -36,24 +36,11 @@ async function loadCore() {
   return e;
 }
 
-function allocF64(e, arr) {
-  const ptr = e.blood_alloc(arr.length * 8, 8) >>> 0;
-  new Float64Array(e.memory.buffer, ptr, arr.length).set(arr);
-  return { ptr, len: arr.length, bytes: arr.length * 8 };
-}
-function allocU8(e, arr) {
-  const ptr = e.blood_alloc(arr.length, 1) >>> 0;
-  new Uint8Array(e.memory.buffer, ptr, arr.length).set(arr);
-  return { ptr, len: arr.length, bytes: arr.length };
-}
-function allocU32(e, arr) {
-  const ptr = e.blood_alloc(arr.length * 4, 4) >>> 0;
-  new Uint32Array(e.memory.buffer, ptr, arr.length).set(arr);
-  return { ptr, len: arr.length, bytes: arr.length * 4 };
-}
-function free(e, buf) { e.blood_free(buf.ptr, buf.bytes); }
-function readF64(e, buf) { return new Float64Array(e.memory.buffer.slice(buf.ptr, buf.ptr + buf.bytes)); }
-function readU32(e, buf) { return new Uint32Array(e.memory.buffer.slice(buf.ptr, buf.ptr + buf.bytes)); }
+function buf(ptr, len, bytes) { return { ptr: ptr >>> 0, len, bytes }; }
+function alloc(e, bytesLen, align = 8) { return e.blood_alloc(bytesLen, align) >>> 0; }
+function f64(e, b) { return new Float64Array(e.memory.buffer, b.ptr, b.len); }
+function u8(e, b) { return new Uint8Array(e.memory.buffer, b.ptr, b.len); }
+function u32(e, b) { return new Uint32Array(e.memory.buffer, b.ptr, b.len); }
 
 export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fixedDt = DEFAULT_DT } = {}) {
   if (!Number.isInteger(capacity) || capacity < 1 || capacity > manifest.limits.maxBodies) {
@@ -68,21 +55,28 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
     throw new DisruptorDiagnostic('D2D_WASM_LOAD_FAILED', 'Failed to load the Blood/WASM core.', 'Check WASM artifact availability and browser/Node WebAssembly support.', { cause: String(cause) });
   }
 
-  const x = new Float64Array(capacity);
-  const y = new Float64Array(capacity);
-  const vx = new Float64Array(capacity);
-  const vy = new Float64Array(capacity);
-  const hw = new Float64Array(capacity);
-  const hh = new Float64Array(capacity);
-  const active = new Uint8Array(capacity);
-  const dynamic = new Uint8Array(capacity);
+  // Source of truth lives in WASM linear memory.
+  const x = buf(alloc(e, capacity * 8, 8), capacity, capacity * 8);
+  const y = buf(alloc(e, capacity * 8, 8), capacity, capacity * 8);
+  const vx = buf(alloc(e, capacity * 8, 8), capacity, capacity * 8);
+  const vy = buf(alloc(e, capacity * 8, 8), capacity, capacity * 8);
+  const hw = buf(alloc(e, capacity * 8, 8), capacity, capacity * 8);
+  const hh = buf(alloc(e, capacity * 8, 8), capacity, capacity * 8);
+  const active = buf(alloc(e, capacity, 1), capacity, capacity);
+  const dynamic = buf(alloc(e, capacity, 1), capacity, capacity);
+  const outA = buf(alloc(e, 64 * 4, 4), 64, 64 * 4);
+  const outB = buf(alloc(e, 64 * 4, 4), 64, 64 * 4);
+  // zero memory
+  f64(e, x).fill(0); f64(e, y).fill(0); f64(e, vx).fill(0); f64(e, vy).fill(0);
+  f64(e, hw).fill(0); f64(e, hh).fill(0); u8(e, active).fill(0); u8(e, dynamic).fill(0);
+
   let allocated = 0;
   let activeCount = 0;
   let overlapListener = null;
 
   function slotFor(handle) {
     const slot = handle - 1;
-    if (!Number.isInteger(handle) || slot < 0 || slot >= allocated || !active[slot]) {
+    if (!Number.isInteger(handle) || slot < 0 || slot >= allocated || u8(e, active)[slot] !== 1) {
       throw new DisruptorDiagnostic('D2D_INVALID_HANDLE', 'Body handle is invalid or has been removed.', 'Use a handle returned by addBody and do not use it after removeBody.', { handle });
     }
     return slot;
@@ -97,41 +91,32 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
       if (type !== 'dynamic' && type !== 'static') throw badConfig('type must be "dynamic" or "static".', { type });
       if (allocated >= capacity) throw new DisruptorDiagnostic('D2D_CAPACITY_EXCEEDED', 'World body capacity is exhausted.', 'Create a world with a larger capacity or remove unused bodies.', { capacity });
       const slot = allocated++;
-      x[slot] = px; y[slot] = py; vx[slot] = speedX; vy[slot] = speedY; hw[slot] = width / 2; hh[slot] = height / 2;
-      active[slot] = 1; dynamic[slot] = type === 'dynamic' ? 1 : 0; activeCount++;
+      f64(e, x)[slot] = px; f64(e, y)[slot] = py; f64(e, vx)[slot] = speedX; f64(e, vy)[slot] = speedY;
+      f64(e, hw)[slot] = width / 2; f64(e, hh)[slot] = height / 2;
+      u8(e, active)[slot] = 1; u8(e, dynamic)[slot] = type === 'dynamic' ? 1 : 0;
+      activeCount++;
       return slot + 1;
     },
-    removeBody(handle) { const slot = slotFor(handle); active[slot] = 0; activeCount--; },
+    removeBody(handle) { const slot = slotFor(handle); u8(e, active)[slot] = 0; activeCount--; },
     setVelocity(handle, speedX, speedY) {
       finite(speedX, 'vx'); finite(speedY, 'vy');
       const slot = slotFor(handle);
-      if (!dynamic[slot]) throw new DisruptorDiagnostic('D2D_UNSUPPORTED_FEATURE', 'Static bodies cannot be assigned velocity.', 'Use a dynamic body for movement.', { handle });
-      vx[slot] = speedX; vy[slot] = speedY;
+      if (u8(e, dynamic)[slot] !== 1) throw new DisruptorDiagnostic('D2D_UNSUPPORTED_FEATURE', 'Static bodies cannot be assigned velocity.', 'Use a dynamic body for movement.', { handle });
+      f64(e, vx)[slot] = speedX; f64(e, vy)[slot] = speedY;
     },
-    setPosition(handle, px, py) { finite(px, 'x'); finite(py, 'y'); const slot = slotFor(handle); x[slot] = px; y[slot] = py; },
-    readPosition(handle, out) { const slot = slotFor(handle); const target = out ?? { x: 0, y: 0 }; target.x = x[slot]; target.y = y[slot]; return target; },
+    setPosition(handle, px, py) { finite(px, 'x'); finite(py, 'y'); const slot = slotFor(handle); f64(e, x)[slot] = px; f64(e, y)[slot] = py; },
+    readPosition(handle, out) { const slot = slotFor(handle); const target = out ?? { x: 0, y: 0 }; target.x = f64(e, x)[slot]; target.y = f64(e, y)[slot]; return target; },
     onOverlap(listener) { if (typeof listener !== 'function') throw badConfig('overlap listener must be a function.'); overlapListener = listener; },
     step(steps = 1) {
       if (!Number.isInteger(steps) || steps < 1 || steps > MAX_STEPS_PER_CALL) throw badConfig(`steps must be an integer from 1 to ${MAX_STEPS_PER_CALL}.`, { steps });
       const count = allocated;
-      const bx = allocF64(e, x.subarray(0, count)); const by = allocF64(e, y.subarray(0, count));
-      const bvx = allocF64(e, vx.subarray(0, count)); const bvy = allocF64(e, vy.subarray(0, count));
-      const ba = allocU8(e, active.subarray(0, count)); const bd = allocU8(e, dynamic.subarray(0, count));
-      const bhw = allocF64(e, hw.subarray(0, count)); const bhh = allocF64(e, hh.subarray(0, count));
-      const outA = allocU32(e, new Uint32Array(64)); const outB = allocU32(e, new Uint32Array(64));
-      try {
-        for (let s = 0; s < steps; s++) {
-          e.d2d_step(bx.ptr, bx.len, by.ptr, by.len, bvx.ptr, bvx.len, bvy.ptr, bvy.len, ba.ptr, ba.len, bd.ptr, bd.len, count, fixedDt, 1);
-          if (overlapListener) {
-            const n = e.d2d_detect_overlaps(bx.ptr, bx.len, by.ptr, by.len, bhw.ptr, bhw.len, bhh.ptr, bhh.len, ba.ptr, ba.len, bd.ptr, bd.len, count, outA.ptr, outA.len, outB.ptr, outB.len, outA.len);
-            const oa = readU32(e, outA); const ob = readU32(e, outB);
-            for (let i = 0; i < n && i < outA.len; i++) overlapListener(oa[i], ob[i]);
-          }
+      for (let s = 0; s < steps; s++) {
+        e.d2d_step(x.ptr, x.len, y.ptr, y.len, vx.ptr, vx.len, vy.ptr, vy.len, active.ptr, active.len, dynamic.ptr, dynamic.len, count, fixedDt, 1);
+        if (overlapListener) {
+          const n = e.d2d_detect_overlaps(x.ptr, x.len, y.ptr, y.len, hw.ptr, hw.len, hh.ptr, hh.len, active.ptr, active.len, dynamic.ptr, dynamic.len, count, outA.ptr, outA.len, outB.ptr, outB.len, outA.len);
+          const oa = u32(e, outA); const ob = u32(e, outB);
+          for (let i = 0; i < n && i < outA.len; i++) overlapListener(oa[i], ob[i]);
         }
-        const nx = readF64(e, bx); const ny = readF64(e, by);
-        for (let i = 0; i < count; i++) { x[i] = nx[i]; y[i] = ny[i]; }
-      } finally {
-        free(e, bx); free(e, by); free(e, bvx); free(e, bvy); free(e, ba); free(e, bd); free(e, bhw); free(e, bhh); free(e, outA); free(e, outB);
       }
     },
     capabilities() { return manifest; },

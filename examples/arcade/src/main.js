@@ -8,7 +8,7 @@ const pauseButton = document.querySelector('#mock-pause');
 const resumeButton = document.querySelector('#mock-resume');
 const audioButton = document.querySelector('#mock-audio');
 const host = createMockPlayablesHost();
-const backend = new URLSearchParams(location.search).get('backend') === 'wasm' ? 'blood-wasm' : 'js-baseline';
+const backend = new URLSearchParams(location.search).get('backend') === 'js' ? 'js-baseline' : 'blood-wasm';
 
 pauseButton.addEventListener('click', () => {
   host.mockPause();

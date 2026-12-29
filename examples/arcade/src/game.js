@@ -86,13 +86,15 @@ class CourierScene extends Phaser.Scene {
         this.message.setText('Save data unavailable — starting a fresh run.');
       });
 
-      this.game.events.once(Phaser.Core.Events.POST_RENDER, () => {
+      const signalReady = () => {
         if (this.readySignaled) return;
         this.host.firstFrameReady();
         this.host.gameReady();
         this.readySignaled = true;
         this.onHostReady();
-      });
+      };
+      if (this.game.canvas) signalReady();
+      else this.game.events.once(Phaser.Core.Events.POST_RENDER, signalReady);
 
       this.message.setText('Move • collect 8 parcels • dodge the bots');
       this.ready = true;
