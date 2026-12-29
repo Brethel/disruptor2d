@@ -50,3 +50,22 @@ test('WASM adapter stress: many steps stay stable', async () => {
   assert.equal(overlaps, 0);
   assert.equal(world.readPosition(b).x, 1000);
 });
+
+test('WASM adapter parity: 1200 bodies match JS', async () => {
+  const config = { bodies: 900, staticBodies: 300, steps: 50, dt: 1 / 60, seed: 42 };
+  const makeRng = (seed) => { let s = seed >>> 0; return () => { s = (Math.imul(1664525, s) + 1013904223) >>> 0; return s / 0x100000000; }; };
+  async function run(factory) {
+    const rng = makeRng(config.seed);
+    const world = await factory({ capacity: config.bodies + config.staticBodies + 8, fixedDt: config.dt });
+    for (let i = 0; i < config.bodies; i++) world.addBody({ x: rng() * 800 + 20, y: rng() * 480 + 20, vx: (rng() - 0.5) * 220, vy: (rng() - 0.5) * 220, width: 10 + rng() * 18, height: 10 + rng() * 18 });
+    for (let i = 0; i < config.staticBodies; i++) world.addBody({ x: rng() * 800 + 20, y: rng() * 480 + 20, width: 16, height: 16, type: 'static' });
+    let overlaps = 0; world.onOverlap(() => { overlaps++; });
+    for (let i = 0; i < config.steps; i++) world.step(1);
+    let checksum = 0; const pos = { x: 0, y: 0 };
+    for (let h = 1; h <= Math.min(config.bodies + config.staticBodies, 64); h++) { world.readPosition(h, pos); checksum += Math.abs(pos.x) + Math.abs(pos.y); }
+    return { overlaps, checksum: Number(checksum.toFixed(6)) };
+  }
+  const js = await run(createWorld);
+  const wasm = await run(createWasmWorld);
+  assert.deepEqual(wasm, js);
+});

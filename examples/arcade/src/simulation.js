@@ -16,7 +16,7 @@ const manifest = Object.freeze({
   apiVersion: '0.1.0-draft',
   backend: 'js-baseline',
   features: Object.freeze({ fixedStep2D: true, bodies: true, aabbOverlap: true, overlapCallbacks: true }),
-  limits: Object.freeze({ maxBodies: 16384, maxStepsPerCall: MAX_STEPS_PER_CALL }),
+  limits: Object.freeze({ maxBodies: 16384, maxStepsPerCall: MAX_STEPS_PER_CALL, maxOverlapPairs: Number.POSITIVE_INFINITY }),
 });
 
 function badConfig(message, details = {}) {

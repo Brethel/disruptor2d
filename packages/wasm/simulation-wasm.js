@@ -11,12 +11,13 @@ export class DisruptorDiagnostic extends Error {
   }
 }
 
+const MAX_OVERLAP_PAIRS = 2_000_000;
 const manifest = Object.freeze({
   schemaVersion: '0.1.0',
   apiVersion: '0.1.0-draft',
   backend: 'blood-wasm',
   features: Object.freeze({ fixedStep2D: true, bodies: true, aabbOverlap: true, overlapCallbacks: true }),
-  limits: Object.freeze({ maxBodies: 16384, maxStepsPerCall: MAX_STEPS_PER_CALL }),
+  limits: Object.freeze({ maxBodies: 16384, maxStepsPerCall: MAX_STEPS_PER_CALL, maxOverlapPairs: MAX_OVERLAP_PAIRS }),
 });
 
 function badConfig(message, details = {}) {
@@ -58,7 +59,7 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
   const hh = buf(alloc(e, capacity * 8, 8), capacity, capacity * 8);
   const active = buf(alloc(e, capacity, 1), capacity, capacity);
   const dynamic = buf(alloc(e, capacity, 1), capacity, capacity);
-  const maxPairs = 2_000_000;
+  const maxPairs = Math.min(MAX_OVERLAP_PAIRS, Math.max(1024, capacity * capacity));
   const outA = buf(alloc(e, maxPairs * 4, 4), maxPairs, maxPairs * 4);
   const outB = buf(alloc(e, maxPairs * 4, 4), maxPairs, maxPairs * 4);
   f64(e,x).fill(0); f64(e,y).fill(0); f64(e,vx).fill(0); f64(e,vy).fill(0); f64(e,hw).fill(0); f64(e,hh).fill(0); u8(e,active).fill(0); u8(e,dynamic).fill(0);
@@ -111,12 +112,17 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
         e.d2d_step(x.ptr,x.len,y.ptr,y.len,vx.ptr,vx.len,vy.ptr,vy.len,active.ptr,active.len,dynamic.ptr,dynamic.len,count,fixedDt,1);
         if (overlapListener) {
           const n = e.d2d_detect_overlaps(x.ptr,x.len,y.ptr,y.len,hw.ptr,hw.len,hh.ptr,hh.len,active.ptr,active.len,dynamic.ptr,dynamic.len,count,outA.ptr,outA.len,outB.ptr,outB.len,outA.len);
+          if (n > outA.len) {
+            throw new DisruptorDiagnostic('D2D_CAPACITY_EXCEEDED', 'Overlap pair buffer overflow.', 'Increase maxOverlapPairs or reduce body density.', { overlapPairs: n, maxOverlapPairs: outA.len });
+          }
           const oa = u32(e,outA); const ob = u32(e,outB);
-          for (let i = 0; i < n && i < outA.len; i++) overlapListener(oa[i], ob[i]);
+          for (let i = 0; i < n; i++) overlapListener(oa[i], ob[i]);
         }
       }
     },
-    capabilities() { return manifest; },
+    capabilities() {
+      return { ...manifest, limits: { ...manifest.limits, maxBodies: capacity, maxOverlapPairs: maxPairs } };
+    },
     get activeBodyCount() { return activeCount; },
   };
 }

@@ -1,4 +1,6 @@
 import { performance } from 'node:perf_hooks';
+import os from 'node:os';
+import { execSync } from 'node:child_process';
 import { createWorld } from '../../examples/arcade/src/simulation.js';
 import { createWasmWorld } from '../../packages/wasm/simulation-wasm.js';
 
@@ -66,8 +68,15 @@ async function runCase(name, factory, { bodies = 200, staticBodies = 40, steps =
   };
 }
 
-const config = { bodies: 9000, staticBodies: 3000, steps: 20, dt: 1 / 60, seed: 42 };
+const config = { bodies: 900, staticBodies: 300, steps: 500, dt: 1 / 60, seed: 42 };
 const js = await runCase('js-baseline', createWorld, config);
 const wasm = await runCase('blood-wasm', createWasmWorld, config);
 const ratio = js.stepMs.median / wasm.stepMs.median;
-console.log(JSON.stringify({ config, results: [js, wasm], comparison: { medianRatioJsOverWasm: Number(ratio.toFixed(4)), faster: ratio > 1 ? 'blood-wasm' : 'js-baseline' } }, null, 2));
+const meta = {
+  date: new Date().toISOString(),
+  node: process.version,
+  platform: `${os.platform()} ${os.release()} ${os.arch()}`,
+  cpu: os.cpus()[0]?.model,
+  commit: (() => { try { return execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim(); } catch { return null; } })(),
+};
+console.log(JSON.stringify({ meta, config, results: [js, wasm], comparison: { medianRatioJsOverWasm: Number(ratio.toFixed(4)), faster: ratio > 1 ? 'blood-wasm' : 'js-baseline' } }, null, 2));
