@@ -1,4 +1,3 @@
-import Phaser from 'phaser';
 import { createWorld } from '../../examples/arcade/src/simulation.js';
 import { createWasmWorld } from '../../packages/wasm/simulation-wasm.js';
 
@@ -29,48 +28,10 @@ async function runDisruptor(name, factory, config) {
   return { name, backend: world.capabilities().backend, overlaps, checksum: Number(checksum.toFixed(6)), stepMs: round(stats(samples)) };
 }
 
-async function runPhaser(config) {
-  const rng = makeRng(config.seed);
-  return new Promise((resolve) => {
-    const scene = {
-      create() {
-        this.physics.world.setBounds(0,0,840,520);
-        const dyn = [];
-        for (let i=0;i<config.bodies;i++) {
-          const r = this.add.rectangle(rng()*800+20,rng()*480+20,10+rng()*18,10+rng()*18);
-          this.physics.add.existing(r);
-          r.body.setVelocity((rng()-0.5)*220,(rng()-0.5)*220);
-          r.body.setCollideWorldBounds(true);
-          dyn.push(r);
-        }
-        const statics = this.physics.add.staticGroup();
-        for (let i=0;i<config.staticBodies;i++) {
-          const r = this.add.rectangle(rng()*800+20,rng()*480+20,16,16);
-          statics.add(r);
-        }
-        let overlaps = 0;
-        this.physics.add.overlap(dyn, statics, () => { overlaps++; });
-        this.physics.add.overlap(dyn, dyn, () => { overlaps++; });
-        // warmup
-        for (let i=0;i<100;i++) this.physics.world.step(config.dt*1000);
-        const batch=200;
-        const samples=[];
-        for (let i=0;i<config.steps;i+=batch){ const t0=performance.now(); for(let j=0;j<batch;j++) this.physics.world.step(config.dt*1000); samples.push((performance.now()-t0)/batch); }
-        let checksum=0;
-        for (const r of dyn.slice(0,64)) checksum += Math.abs(r.x)+Math.abs(r.y);
-        this.game.destroy(true);
-        resolve({ name:'phaser-arcade', backend:'phaser-arcade', overlaps, checksum: Number(checksum.toFixed(6)), stepMs: round(stats(samples)) });
-      }
-    };
-    new Phaser.Game({ type: Phaser.HEADLESS, width: 840, height: 520, physics: { default: 'arcade', arcade: { gravity: { y: 0 } } }, scene });
-  });
-}
-
 const config = { bodies: 90, staticBodies: 30, steps: 3000, dt: 1/60, seed: 42 };
 const js = await runDisruptor('js-baseline', createWorld, config);
 const wasm = await runDisruptor('blood-wasm', createWasmWorld, config);
-const phaser = await runPhaser(config);
-const result = { config, results: [js, wasm, phaser], note: 'Sim-step microbenchmark only (no rendering). Phaser uses Arcade world.step(); overlap semantics/counts differ by engine. Checksums comparable only within same engine.' };
+const result = { config, results: [js, wasm], note: 'Sim-step microbenchmark only (no rendering). JS vs Blood/WASM use identical semantics/checksums.' };
 document.getElementById('out').textContent = JSON.stringify(result, null, 2);
 console.log('BENCH_RESULT=' + JSON.stringify(result));
 window.__BENCH_RESULT__ = result;

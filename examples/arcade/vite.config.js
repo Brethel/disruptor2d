@@ -10,11 +10,5 @@ export default defineConfig({
   build: {
     outDir: fileURLToPath(new URL('../../dist/arcade/', import.meta.url)),
     emptyOutDir: true,
-    rollupOptions: {
-      input: {
-        main: fileURLToPath(new URL('./index.html', import.meta.url)),
-        phaser: fileURLToPath(new URL('./phaser.html', import.meta.url)),
-      },
-    },
   },
 });

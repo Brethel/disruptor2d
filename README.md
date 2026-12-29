@@ -6,7 +6,7 @@
 
 <p align="center"><strong>Spend your tokens building games, not game engines.</strong></p>
 
-> **Project status: early feasibility spike.** There is now a playable guinea-pig demo (`Courier Chaos`) with a Blood/WASM simulation core, a plain Canvas 2D/DOM shell (default), and a Phaser comparison shell over the same `GameSession`. It is not an installable engine and does not establish a production performance or YouTube Playables compatibility claim.
+> **Project status: early feasibility spike.** There is now a playable survivor demo (`Swarm Protocol`) with a Blood/WASM simulation core and a plain Canvas 2D/DOM shell. It is not an installable engine and does not establish a production performance or YouTube Playables compatibility claim.
 
 Disruptor2D is exploring a small, measurable 2D physics subsystem for web games: a Blood/WASM simulation core behind a stable JavaScript API, with a plain web shell handling rendering and input. The broader bet is that a clear API and agent-friendly docs can help developers spend more time on game ideas and less on engine plumbing. Both the runtime-performance and agent-productivity hypotheses still need evidence.
 
@@ -15,9 +15,9 @@ Disruptor2D is exploring a small, measurable 2D physics subsystem for web games:
 ## What exists today
 
 - **Blood/WASM sim core:** `core/` Blood module compiled to WASM; JS adapter owns no sim math. Same T02 slice API for JS baseline and Blood/WASM backends.
-- **Playable demo:** `Courier Chaos` runs in `examples/arcade/` (Canvas/DOM default, `phaser.html` comparison shell). Both use the same `GameSession`.
+- **Playable demo:** `Swarm Protocol` runs in `examples/arcade/` (Canvas/DOM). The game session is framework-agnostic; the default backend is Blood/WASM.
 - **Mocked platform seam:** pause/resume, readiness, audio and in-memory save/load are local stubs. No YouTube SDK or network calls.
-- **Preliminary sim benchmarks:** `npm run bench:sim` compares JS vs Blood/WASM (same workload, matching checksums/overlaps). `npm run bench:session` compares scripted game outcomes. `npm run bench:browser` includes a Phaser Arcade step-timing reference (semantics differ; not an apples-to-apples win claim).
+- **Preliminary sim benchmarks:** `npm run bench:sim` compares JS vs Blood/WASM (same workload, matching checksums/overlaps). `npm run bench:session` compares scripted game outcomes. `npm run bench:browser` runs the same JS vs Blood/WASM comparison in-browser.
 - **Not done:** no installable consumer package, no frozen production API/ABI, no platform certification evidence.
 
 ## Preliminary benchmark (local, sim-only)
@@ -44,8 +44,7 @@ npm run demo
 
 Open the local URL printed by Vite. Use arrow keys/WASD or drag in the arena. The mock host controls intentionally simulate lifecycle/audio signals only; they are not the YouTube SDK.
 
-- Default shell: Canvas/DOM + Blood/WASM (`/`).
-- Phaser comparison shell (same `GameSession`): `/phaser.html`.
+- Default: Canvas/DOM + Blood/WASM (`/`).
 - JS baseline reference: add `?backend=js`.
 
 Useful commands:
@@ -55,7 +54,7 @@ npm test          # JS + Blood core + WASM parity + session tests
 npm run build     # dist/arcade (includes both demo pages)
 npm run bench:sim # JS vs Blood/WASM sim benchmark
 npm run bench:session # scripted game-session parity/timing
-npm run bench:browser # browser bench incl. Phaser Arcade timing reference (open shown URL)
+npm run bench:browser # browser JS vs Blood/WASM bench (open shown URL)
 ```
 
 ## G0 WASM smoke probe

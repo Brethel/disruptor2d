@@ -20,7 +20,6 @@
     "test:contracts": "node --test examples/arcade/test/*.test.js"
   },
   "devDependencies": {
-    "phaser": "^4.3.0",
     "vite": "8.4.6"
   }
 }
