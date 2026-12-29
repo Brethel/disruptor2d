@@ -2,7 +2,7 @@
 
 Canonical architecture reference for Disruptor2D.
 
-> Status: **draft stub (pre-G0)**. The authoritative plan is `docs/AGENTS.md`. This file will be expanded once T02 interfaces are frozen and real components exist.
+> Status: **draft stub (pre-T02)**. The minimal G0 Blood-to-WASM viability probe passed, but there is still no frozen ABI or implemented core/adapter. The authoritative plan is `docs/AGENTS.md`; this file will be expanded once T02 interfaces are frozen and real components exist.
 
 ## Target shape
 
