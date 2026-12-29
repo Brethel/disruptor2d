@@ -1,0 +1,6 @@
+# Browser probe (headless Chrome, same probe.wasm)
+# Command:
+#   python3 -m http.server 18765 (served dir)  [not needed for standalone]
+#   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --headless=new --disable-gpu --no-sandbox --virtual-time-budget=5000 --dump-dom "file://$(pwd)/browser-harness-standalone.html"
+# Result (DOM #out):
+{"ok":true,"add":5,"step":10.532,"root":1,"ptrNonZero":true,"i32":67305985,"memoryBytes":1114112,"exportCount":8}

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://disruptor2d.dev/schemas/capabilities.schema.json",
+  "title": "Disruptor2D Capability Manifest (DRAFT)",
+  "description": "DRAFT / UNVERIFIED. Declares supported Disruptor2D capabilities, limits, versions, and backend for agent/harness discovery. Frozen at T02/G1.",
+  "type": "object",
+  "required": ["schemaVersion", "packageVersion", "abiVersion", "backend", "features", "limits"],
+  "properties": {
+    "schemaVersion": { "type": "string", "description": "Semver for this manifest schema." },
+    "packageVersion": { "type": "string", "description": "Disruptor2D package version." },
+    "abiVersion": { "type": "integer", "minimum": 0, "description": "WASM/ABI contract version." },
+    "backend": {
+      "type": "string",
+      "enum": ["wasm", "js-fallback"],
+      "description": "Active simulation backend. JS fallback must preserve the same contract."
+    },
+    "features": {
+      "type": "object",
+      "required": ["fixedStep2D", "bodies", "aabb", "events", "deterministicReplay"],
+      "properties": {
+        "fixedStep2D": { "type": "boolean" },
+        "bodies": { "type": "boolean" },
+        "aabb": { "type": "boolean" },
+        "events": { "type": "boolean" },
+        "deterministicReplay": { "type": "boolean" },
+        "circles": { "type": "boolean", "default": false },
+        "joints": { "type": "boolean", "default": false },
+        "ccd": { "type": "boolean", "default": false }
+      },
+      "additionalProperties": { "type": "boolean" }
+    },
+    "limits": {
+      "type": "object",
+      "required": ["maxBodies", "maxStepsPerFrame"],
+      "properties": {
+        "maxBodies": { "type": "integer", "minimum": 1 },
+        "maxStepsPerFrame": { "type": "integer", "minimum": 1 },
+        "maxEventsPerStep": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": true
+    },
+    "diagnostics": {
+      "type": "object",
+      "properties": {
+        "codes": { "type": "array", "items": { "type": "string", "pattern": "^D2D_[A-Z0-9_]+$" } }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

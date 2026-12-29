@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "ttp-acceptance-v0.1-draft",
+  "status": "NOT_RUN",
+  "runId": "<run-id>",
+  "planId": "ttp-pilot-v0.1-draft",
+  "planHash": "<sha256-of-frozen-plan.json>",
+  "specHash": "<sha256-of-frozen-spec>",
+  "hiddenTestsHash": "<sha256-of-hidden-tests-bundle>",
+  "arm": {
+    "id": "A|B|C",
+    "label": "vanilla-ts|phaser4|phaser4-disruptor2d",
+    "isAdapterBased": false
+  },
+  "execution": {
+    "model": "<pinned-model-id>",
+    "harness": "<pinned-harness-id>",
+    "configHash": "<hash>",
+    "sessionIndex": 1,
+    "randomizedOrderIndex": 1,
+    "seed": null,
+    "startedAtUtc": null,
+    "endedAtUtc": null,
+    "coldStart": true,
+    "cachePolicy": "cold|warm|mixed-documented",
+    "worktreeId": "<isolated-worktree>",
+    "containerImage": "<image-or-null>"
+  },
+  "budgets": {
+    "maxWallClockMin": 60,
+    "maxAgentActiveMin": 45,
+    "maxModelCalls": 120,
+    "maxToolCalls": 250,
+    "maxTokens": 2000000,
+    "maxSpendUsdEst": 10.0,
+    "maxSameFailureClassRetries": 2,
+    "budgetApprovedByMaintainer": false
+  },
+  "metering": {
+    "providerReported": false,
+    "inputTokensUncached": null,
+    "inputTokensCached": null,
+    "cacheWriteTokens": null,
+    "cacheReadTokens": null,
+    "outputTokens": null,
+    "reasoningTokens": null,
+    "totalMeteredTokens": null,
+    "modelCalls": null,
+    "subagentCalls": null,
+    "toolCalls": null,
+    "toolContextMessages": null,
+    "filesRetrieved": null,
+    "bytesRetrieved": null,
+    "persistentContextBytes": null,
+    "retries": null,
+    "contextCompactionCalls": null,
+    "estimatedCostUsd": null,
+    "providerReportedCostUsd": null,
+    "costSource": "provider|tariff-estimate|unavailable",
+    "tariffVersion": null,
+    "notes": "No invented totals. Null means not measured/not run."
+  },
+  "timing": {
+    "wallClockMs": null,
+    "agentActiveMs": null,
+    "timeToFirstRunnableBuildMs": null,
+    "timeToAcceptedPlayableMs": null,
+    "rightCensoredAtCap": false,
+    "earlyTerminalFailure": false
+  },
+  "outcome": {
+    "accepted": false,
+    "failureClass": null,
+    "failureCause": null,
+    "blockingRuntimeErrors": null,
+    "applicableCompliancePassed": null,
+    "rubricMandatoryPass": null,
+    "rubricScore": null
+  },
+  "humanInterventions": {
+    "count": 0,
+    "items": []
+  },
+  "artifacts": {
+    "sourceRevision": "<git-sha>",
+    "packageHashes": {},
+    "buildArtifacts": [],
+    "testLogs": [],
+    "rubricRecordPath": null,
+    "rawUsageExportPath": null,
+    "notes": ""
+  },
+  "integrity": {
+    "taskRewritten": false,
+    "acceptanceScriptsRewritten": false,
+    "sharedMemoryAcrossArms": false,
+    "hiddenTestsRevealedDuringRun": false
+  }
+}

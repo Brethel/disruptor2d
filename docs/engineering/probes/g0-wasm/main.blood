@@ -1,0 +1,13 @@
+namespace probe.main
+
+/// Tiny simulation probe: scalar export.
+@export("d2d_add")
+pub fn add(a: i32, b: i32) -> i32 { a + b }
+
+/// One fixed-step position update: x + vx * dt.
+@export("d2d_step_x")
+pub fn step_x(x: f64, vx: f64, dt: f64) -> f64 { x + vx * dt }
+
+/// Keep-alive root for exports.
+@export("d2d_probe_root")
+pub fn probe_root() -> u32 { 1 }

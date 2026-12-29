@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://disruptor2d.dev/schemas/diagnostic.schema.json",
+  "title": "Disruptor2D Diagnostic (DRAFT)",
+  "description": "DRAFT / UNVERIFIED. Structured diagnostic/error object returned by CLI/API on supported failures. Frozen at T02/G1.",
+  "type": "object",
+  "required": ["code", "severity", "message", "action"],
+  "properties": {
+    "code": {
+      "type": "string",
+      "pattern": "^D2D_[A-Z0-9_]+$",
+      "description": "Stable diagnostic code. Examples: D2D_BAD_CONFIG, D2D_UNSUPPORTED_FEATURE, D2D_WASM_LOAD_FAILED, D2D_CAPACITY_EXCEEDED, D2D_INVALID_HANDLE."
+    },
+    "severity": { "type": "string", "enum": ["error", "warning", "info"] },
+    "message": { "type": "string", "description": "Human-readable summary." },
+    "action": { "type": "string", "description": "Actionable next step for an agent/user." },
+    "details": { "type": "object", "additionalProperties": true, "description": "Context fields (ids, limits, observed values)." },
+    "cause": { "type": "string", "description": "Optional underlying cause/code." },
+    "docs": { "type": "string", "description": "Optional link/path to relevant doc." }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,171 @@
+{
+  "schemaVersion": "ttp-plan-v0.1-draft",
+  "planId": "ttp-pilot-v0.1-draft",
+  "status": "DRAFT_NOT_RUN",
+  "dryRunOnly": true,
+  "liveRunsAuthorized": false,
+  "maintainerSpendApprovalRecorded": false,
+  "createdUtc": "2026-12-29T00:00:00Z",
+  "frozenAtUtc": null,
+  "frozenBy": null,
+  "protocolPath": "bench/token-to-playable/protocol.md",
+  "rubricPath": "bench/token-to-playable/rubric.md",
+  "acceptanceTemplatePath": "bench/token-to-playable/acceptance.template.json",
+  "question": "Given the same bounded game specification and acceptance suite, how much agent effort is needed to produce a playable, valid game?",
+  "pilot": {
+    "name": "Skyfall Dodge (draft)",
+    "genre": "compact-arcade",
+    "notIdenticalToStarterDemo": true,
+    "runsPerArm": 3,
+    "totalRuns": 9,
+    "pinnedModelHarnessConfig": {
+      "modelId": "TBD_PIN_BEFORE_RUN",
+      "harnessId": "TBD_PIN_BEFORE_RUN",
+      "configHash": "TBD_PIN_BEFORE_RUN",
+      "accountTier": "TBD",
+      "cachingPolicy": "TBD_DOCUMENT_COLD_WARM"
+    },
+    "randomizedInterleavedOrder": true,
+    "reproducibleSeeds": "REQUIRED_WHEN_SUPPORTED",
+    "isolatedWorktreePerRun": true,
+    "emptyConversationPerRun": true,
+    "sharedMemoryAcrossArms": false
+  },
+  "arms": [
+    {
+      "id": "A",
+      "label": "vanilla-ts",
+      "description": "Vanilla TypeScript + standards-based browser APIs (no game framework).",
+      "adapterBased": false,
+      "allowedFrameworks": [],
+      "docsAccess": "version-matched-normal-docs-same-retrieval-budget"
+    },
+    {
+      "id": "B",
+      "label": "phaser4",
+      "description": "Pinned Phaser 4 with ordinary documented APIs.",
+      "adapterBased": false,
+      "allowedFrameworks": ["phaser@TBD_PINNED"],
+      "docsAccess": "version-matched-normal-docs-same-retrieval-budget"
+    },
+    {
+      "id": "C",
+      "label": "phaser4-disruptor2d",
+      "description": "Same pinned Phaser 4 plus pinned Disruptor2D consumer package and documentation.",
+      "adapterBased": true,
+      "allowedFrameworks": ["phaser@TBD_PINNED", "disruptor2d@TBD_FROZEN_AFTER_G1"],
+      "docsAccess": "version-matched-normal-docs-same-retrieval-budget"
+    }
+  ],
+  "fairness": {
+    "equivalentMechanics": true,
+    "equivalentPresentationQuality": true,
+    "equivalentInputMethods": ["keyboard", "mouse", "touch-pointer"],
+    "equivalentBuildDeploymentRequirements": true,
+    "commonMinimalScaffold": true,
+    "noFinishedEvaluatedMechanicsProvided": true,
+    "noArmChangeAfterObservingResults": true,
+    "noAgentRewritesTaskOrAcceptanceScripts": true,
+    "sameTestFeedbackPolicy": true,
+    "dependencyVersionsRecorded": true
+  },
+  "task": {
+    "specPath": "bench/token-to-playable/spec/TBD-freeze-before-run.md",
+    "specHash": "TBD_SHA256",
+    "hiddenAcceptanceTestsPath": "bench/token-to-playable/acceptance/TBD-hidden.json",
+    "hiddenAcceptanceTestsHash": "TBD_SHA256_PUBLISHED_BEFORE_RUNS",
+    "visibleRubricHash": "TBD_SHA256",
+    "allowedAssetsManifestPath": "bench/token-to-playable/assets/TBD-manifest.json",
+    "deterministicFixturesRequired": true,
+    "youtubeTargetIncluded": "TBD_AT_FREEZE",
+    "youtubeChecksUseLocalSdkMock": true
+  },
+  "budgets": {
+    "perRun": {
+      "maxWallClockMin": 60,
+      "maxAgentActiveMin": 45,
+      "maxModelCalls": 120,
+      "maxToolCalls": 250,
+      "maxTotalMeteredTokens": 2000000,
+      "maxSpendUsdEstimate": 10.0,
+      "maxSameFailureClassRetries": 2,
+      "maxHumanInterventions": 2
+    },
+    "totalPilot": {
+      "maxSpendUsdEstimate": 120.0,
+      "hardCeiling": true,
+      "externalSpendingRequiresMaintainerApproval": true
+    },
+    "onMissingOrUnapprovedBudget": "NOT_RUN"
+  },
+  "metering": {
+    "collectProviderReported": true,
+    "fields": [
+      "input_tokens_uncached",
+      "input_tokens_cached",
+      "cache_write_tokens",
+      "cache_read_tokens",
+      "output_tokens",
+      "reasoning_tokens_separate_if_exposed",
+      "total_metered_tokens",
+      "model_calls",
+      "subagent_calls",
+      "tool_calls",
+      "tool_context_messages",
+      "files_retrieved",
+      "bytes_retrieved",
+      "persistent_context_bytes",
+      "retries",
+      "context_compaction_calls",
+      "wall_clock_ms",
+      "agent_active_ms",
+      "time_to_first_runnable_build_ms",
+      "time_to_accepted_playable_ms",
+      "provider_reported_cost_usd",
+      "estimated_cost_usd",
+      "tariff_version"
+    ],
+    "noInventedTotals": true,
+    "countAllAttemptsIncludingFailures": true
+  },
+  "reporting": {
+    "primaryTokenMetric": "total_metered_tokens_all_attempts_divided_by_accepted_builds",
+    "primaryCostMetric": "total_cost_all_attempts_divided_by_accepted_builds_if_measurable",
+    "primaryTimeMetric": "median_accepted_build_time_with_success_rate_and_cap_aware_total_time",
+    "reportPerArm": [
+      "success_count_over_total",
+      "all_attempt_tokens_cost_time",
+      "median_and_range_attempts",
+      "median_metrics_accepted_runs_conditional",
+      "effective_expenditure_per_success"
+    ],
+    "zeroSuccessCostPerSuccess": "undefined_infinite_not_zero",
+    "failureTimeHandling": "right_censored_at_cap_or_early_terminal_labeled",
+    "compareRatiosVs": ["B_phaser4", "A_vanilla_ts"],
+    "noCherryPick": true
+  },
+  "decisionRules": {
+    "qualityGatesRequired": [
+      "equal_or_better_acceptance_success_rate",
+      "equal_or_better_applicable_compliance",
+      "equal_or_better_rubric_quality",
+      "mandatory_correctness_safety_not_traded"
+    ],
+    "provisionalWinRequires": ["H-token", "H-time", "H-quality"],
+    "requiredIfMeasurable": ["H-cost", "H-intervention"],
+    "incompletePrimaryEvidence": "INCONCLUSIVE",
+    "noBaselineSuccess": "INCONCLUSIVE_NUMERIC_TARGETS_REPORT_DISPARITY",
+    "noStatisticalSignificanceClaim": true
+  },
+  "outputs": {
+    "perRunRecordSchema": "bench/token-to-playable/acceptance.template.json",
+    "aggregateReportPath": "bench/token-to-playable/results/TBD-aggregate.json",
+    "rawUsageExportsDir": "bench/token-to-playable/results/raw-usage/",
+    "redactSensitivePrompts": true
+  },
+  "notes": [
+    "DRAFT PREREGISTRATION ONLY. No live model runs executed.",
+    "All TBD values must be frozen before any authorized run.",
+    "Do not infer savings or extend timebox when runs are NOT RUN."
+  ]
+}

@@ -1,0 +1,8 @@
+IMPORTS: []
+EXPORTS: [{"name":"memory","kind":"memory"},{"name":"__wasm_call_ctors","kind":"function"},{"name":"blood_alloc","kind":"function"},{"name":"blood_free","kind":"function"},{"name":"__blood_last_trap_ptr","kind":"function"},{"name":"d2d_add","kind":"function"},{"name":"d2d_probe_root","kind":"function"},{"name":"d2d_step_x","kind":"function"}]
+d2d_add(2,3)= 5
+d2d_step_x(10.5, 2.0, 0.016)= 10.532
+d2d_probe_root()= 1
+alloc_ptr_nonzero= true
+i32_at_ptr= 67305985
+memory_bytes= 1114112
