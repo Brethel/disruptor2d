@@ -16,9 +16,6 @@
     "test:wasm": "node --test packages/wasm/parity.test.mjs",
     "test:contracts": "node --test examples/arcade/test/*.test.js"
   },
-  "dependencies": {
-    "phaser": "4.3.0"
-  },
   "devDependencies": {
     "vite": "8.4.6"
   }

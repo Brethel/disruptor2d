@@ -8,7 +8,7 @@ Last updated: 2026-05-15 (conditional demo spike)
 
 - Repository initialized with minimal directory layout per `docs/AGENTS.md` §4.
 - Maintainer approved proceeding on a **conditional standalone Phaser path**: YouTube integration points may be mocked/stubbed; no YouTube-ready claim, live SDK, portal/Test Suite/device evidence, or external network calls.
-- Guinea-pig game `Courier Chaos` is in `examples/arcade/` (Phaser 4 + temporary typed-array JS simulation baseline + local Playables-host stubs). Blood/WASM is not connected to the demo yet.
+- Guinea-pig game `Courier Chaos` runs in `examples/arcade/` with a plain Canvas 2D/DOM shell and Blood/WASM simulation by default (`?backend=js` keeps JS baseline reference). Local Playables-host stubs remain; no official SDK.
 - T03 minimal Blood core exists in `core/` (`main.blood`, compiled `disruptor2d_core.wasm`) and passes movement/overlap/determinism fixture tests in Node (`core/test-core.mjs`).
 - T04 WASM adapter is demo default (`?backend=js` keeps JS baseline). Simulation state lives in WASM linear memory; Blood exports handle step, overlap detection, body write/remove/set/read/flags. JS is a thin validation/dispatch wrapper. Node parity tests pass (12/12) and built demo smoke-loads in headless Chrome with `blood-wasm`.
 - G0 toolchain probe passed (minimal): Blood `v0.0.26` + `wasm-ld 23.1.8` installed; tiny WASM probe compiled and executed in Node + headless Chrome (`docs/engineering/probes/g0-wasm/`). G0-YT is deferred/conditional; G0-AX is still conditional pending contract validation.
@@ -38,7 +38,7 @@ Last updated: 2026-05-15 (conditional demo spike)
 | T02 | Days 1–2 | T01; gate decisions recorded | Orchestrator | DONE (provisional, slice-scoped) | `docs/engineering/t02-contract-freeze.md` freezes Courier Chaos API/units/handles/overlaps/diagnostics/backend rule/mock-host seam. JS baseline is reference; WASM parity unproven; official YT SDK deferred. |
 | T03 | Days 2–4 | T02 | Core engineer | IN PROGRESS (minimal) | `core/main.blood` + `core/disruptor2d_core.wasm` export slice-based step/overlap functions; `core/test-core.mjs` passes movement, overlap, determinism fixtures. Still missing: full body-store/error contract in core ABI, adapter integration, browser harness parity. |
 | T04 | Days 2–4 | T02 | Bindings engineer | IN PROGRESS (slice) | `packages/wasm/simulation-wasm.js` wraps Blood core behind T02 API; `packages/wasm/parity.test.mjs` passes. Demo can select `?backend=wasm`. Remaining: memory/leak stress checks, fuller ABI error mapping, browser parity automation. |
-| T05 | Days 2–5 | T02 | Demo/bench engineer | IN PROGRESS | `Courier Chaos` Phaser shell + JS baseline + local host stub; add build/tests. Benchmark runner remains separate/not implemented. |
+| T05 | Days 2–5 | T02 | Demo/bench engineer | IN PROGRESS | `Courier Chaos` plain Canvas/DOM shell + Blood/WASM default + JS baseline reference + local host stub; build/tests pass. Benchmark runner remains separate/not implemented. |
 | YT02 | Days 2–5 | T02 | Platform engineer | CONDITIONAL / MOCK ONLY | Local lifecycle/audio/save stub only. No official SDK adapter, portal, CSP, privacy, or compliance pass claim. |
 | AX02 | Days 2–5 | T02 | AX engineer | BLOCKED | Compact docs, contract checks, structured tooling, starter, replay/headless interface. |
 | T06 | Days 5–6 | T03,T04,T05,YT02,AX02 | Orchestrator + owners | BLOCKED | Integrate adapter+real core; verify lifecycle/collision in both builds; exercise consumer/headless/replay contracts. |
@@ -61,7 +61,7 @@ Last updated: 2026-05-15 (conditional demo spike)
 
 1. **T03 (next):** implement the scoped Blood AABB core for the T02 fixture set (`docs/engineering/t02-contract-freeze.md`): fixed-step movement, overlap detection, deterministic outputs. Keep scope minimal.
 2. **T04:** build JS/WASM loader + adapter behind the same API; run parity tests against the JS baseline in Node and browser. Keep JS baseline selectable.
-3. **T05:** add a small headless smoke/parity command for `Courier Chaos` (no browser-only assumptions for core logic) and keep the Phaser demo playable.
+3. **T05:** add a small headless smoke/parity command for `Courier Chaos` (no browser-only assumptions for core logic) and keep the demo playable.
 4. **G1:** run deterministic/collision/lifecycle tests on both backends and fix differences before performance measurement.
-5. **G2:** freeze workload/hardware and report Phaser, optimized JS, and Blood/WASM results separately. No win claim before results.
+5. **G2:** freeze workload/hardware and report plain-JS baseline, Blood/WASM, and any other declared baseline separately. No win claim before results.
 6. **Platform/TTP:** keep YT official checks NOT RUN and TTP dry-run only.

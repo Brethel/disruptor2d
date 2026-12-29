@@ -6,9 +6,9 @@
 
 <p align="center"><strong>Spend your tokens building games, not game engines.</strong></p>
 
-> **Project status: early feasibility spike.** There is now a playable Phaser 4 guinea-pig demo using a temporary typed-array JavaScript simulation baseline and local Playables-host stubs. It is not an installable engine, the Blood/WASM probe is not connected to the game, and the demo does not establish a performance win or YouTube Playables compatibility.
+> **Project status: early feasibility spike.** There is now a playable guinea-pig demo (`Courier Chaos`) using a plain Canvas 2D/DOM shell and a Blood/WASM simulation core (JS baseline kept as reference). It is not an installable engine and does not establish a performance win or YouTube Playables compatibility.
 
-Disruptor2D is exploring a small, measurable physics subsystem for Phaser 4 games: a Blood/WASM simulation core behind a stable JavaScript API, with Phaser handling rendering and input. The broader bet is that a clear API and agent-friendly docs can help developers spend more time on game ideas and less on engine plumbing. Both the runtime-performance and agent-productivity hypotheses still need evidence.
+Disruptor2D is exploring a small, measurable 2D physics subsystem for web games: a Blood/WASM simulation core behind a stable JavaScript API, with a plain web shell handling rendering and input. The broader bet is that a clear API and agent-friendly docs can help developers spend more time on game ideas and less on engine plumbing. Both the runtime-performance and agent-productivity hypotheses still need evidence.
 
 **Written in Blood. Built for YouTube Playables.** That is the direction—not a claim of Playables approval, certification, affiliation, or current compatibility.
 
@@ -17,7 +17,7 @@ Disruptor2D is exploring a small, measurable physics subsystem for Phaser 4 game
 - **G0 toolchain evidence:** pinned Blood `v0.0.26` and an actual WASM smoke probe, built with `wasm-ld 23.1.8` and run in Node and headless Chrome.
 - **Draft contracts:** the guinea-pig demo exercises a small JS-baseline API, diagnostic and capability shape. These are not frozen as a production API.
 - **Mocked platform seam:** pause/resume, readiness, audio-toggle and in-memory save/load are local stubs; no YouTube SDK is loaded and no network calls are made.
-- **No production Blood/WASM core or consumer package:** the G0 WASM probe remains separate from the game. There are no benchmark results or platform certification evidence.
+- **No production consumer package:** the demo uses the Blood/WASM core in-repo. There are no benchmark results or platform certification evidence.
 
 ## Run the guinea-pig demo
 
@@ -33,7 +33,7 @@ Open the local URL printed by Vite. Use arrow keys/WASD or drag in the arena. Th
 
 The demo defaults to the Blood/WASM backend (simulation state in WASM linear memory, Blood step/overlap math). Add `?backend=js` to use the JS baseline reference. Both paths share the same T02 slice API and are parity-tested in Node.
 
-Create a production build with `npm run build` (output: `dist/arcade/`). Phaser currently makes the JS bundle larger than Vite's default warning threshold; this demo build has not been checked against Playables package limits.
+Create a production build with `npm run build` (output: `dist/arcade/`). The demo build has not been checked against Playables package limits.
 
 ## G0 WASM smoke probe
 
@@ -56,7 +56,7 @@ This is only a toolchain viability check; it is not a physics benchmark or a mea
 The intended split is:
 
 ```text
-Game / Phaser 4
+Game (Canvas 2D / DOM shell)
        |
        v
 Thin adapter -> stable JavaScript API
@@ -65,7 +65,7 @@ Thin adapter -> stable JavaScript API
                  Blood / WASM core
 ```
 
-The planned core owns deterministic numeric simulation. JavaScript/TypeScript owns rendering, input, audio, DOM, asset loading, and platform SDK integration. The initial target is an experimental Phaser-compatible acceleration adapter, not a full Phaser replacement. The public API, ABI, compatibility scope, and supported behavior have not been frozen yet.
+The core owns deterministic numeric simulation. JavaScript/TypeScript owns rendering, input, audio, DOM, asset loading, and platform SDK integration. The API, ABI, compatibility scope, and supported behavior are still draft.
 
 ## Roadmap and evidence
 
@@ -86,7 +86,7 @@ See [`docs/status.md`](docs/status.md) for the current gate ledger and [`docs/AG
 - [Architecture direction](docs/architecture.md)
 - [WASM toolchain evidence](docs/engineering/g0-toolchain.md)
 - [Proposed agent consumer contract](docs/agent/consumer-contract.md)
-- [Phaser integration scout](docs/engineering/phaser-integration-scout.md)
+- [Phaser integration scout (historical)](docs/engineering/phaser-integration-scout.md)
 - [YouTube Playables evidence](docs/engineering/g0-yt.md)
 - [Benchmark plan](docs/benchmarks.md)
 - [Token-to-Playable preregistration](bench/token-to-playable/README.md)
@@ -99,6 +99,6 @@ MIT. See [`LICENSE`](LICENSE).
 
 ### Why Disruptor?
 
-Because we mix Phaser with Blood.
+Because we built it in Blood.
 
 **Qapla'!**
