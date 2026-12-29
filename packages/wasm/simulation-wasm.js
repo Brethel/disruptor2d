@@ -16,7 +16,7 @@ const manifest = Object.freeze({
   apiVersion: '0.1.0-draft',
   backend: 'blood-wasm',
   features: Object.freeze({ fixedStep2D: true, bodies: true, aabbOverlap: true, overlapCallbacks: true }),
-  limits: Object.freeze({ maxBodies: 128, maxStepsPerCall: MAX_STEPS_PER_CALL }),
+  limits: Object.freeze({ maxBodies: 16384, maxStepsPerCall: MAX_STEPS_PER_CALL }),
 });
 
 function badConfig(message, details = {}) {
@@ -58,8 +58,9 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
   const hh = buf(alloc(e, capacity * 8, 8), capacity, capacity * 8);
   const active = buf(alloc(e, capacity, 1), capacity, capacity);
   const dynamic = buf(alloc(e, capacity, 1), capacity, capacity);
-  const outA = buf(alloc(e, 64 * 4, 4), 64, 64 * 4);
-  const outB = buf(alloc(e, 64 * 4, 4), 64, 64 * 4);
+  const maxPairs = 2_000_000;
+  const outA = buf(alloc(e, maxPairs * 4, 4), maxPairs, maxPairs * 4);
+  const outB = buf(alloc(e, maxPairs * 4, 4), maxPairs, maxPairs * 4);
   f64(e,x).fill(0); f64(e,y).fill(0); f64(e,vx).fill(0); f64(e,vy).fill(0); f64(e,hw).fill(0); f64(e,hh).fill(0); u8(e,active).fill(0); u8(e,dynamic).fill(0);
 
   let allocated = 0;

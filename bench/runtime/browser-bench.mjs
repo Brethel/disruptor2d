@@ -16,7 +16,7 @@ async function runDisruptor(name, factory, config) {
   for (let i=0;i<config.staticBodies;i++) world.addBody({ x:rng()*800+20,y:rng()*480+20,width:16,height:16,type:'static' });
   let overlaps=0; world.onOverlap(()=>{overlaps++;});
   for (let i=0;i<100;i++) world.step(1);
-  const batch = 50;
+  const batch = 200;
   const samples=[];
   for (let i=0;i<config.steps;i+=batch){
     const t0=performance.now();
@@ -53,7 +53,7 @@ async function runPhaser(config) {
         this.physics.add.overlap(dyn, dyn, () => { overlaps++; });
         // warmup
         for (let i=0;i<100;i++) this.physics.world.step(config.dt*1000);
-        const batch=50;
+        const batch=200;
         const samples=[];
         for (let i=0;i<config.steps;i+=batch){ const t0=performance.now(); for(let j=0;j<batch;j++) this.physics.world.step(config.dt*1000); samples.push((performance.now()-t0)/batch); }
         let checksum=0;

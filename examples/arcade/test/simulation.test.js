@@ -20,7 +20,7 @@ test('AABB overlap callback fires for dynamic/static overlap', () => {
 });
 
 test('invalid config, stale handles and capacity have stable diagnostics', () => {
-  assert.throws(() => createWorld({ capacity: 129 }), { code: 'D2D_BAD_CONFIG' });
+  assert.throws(() => createWorld({ capacity: 20000 }), { code: 'D2D_BAD_CONFIG' });
   const world = createWorld({ capacity: 1 });
   const body = world.addBody({ x: 0, y: 0, width: 1, height: 1 });
   assert.throws(() => world.addBody({ x: 0, y: 0, width: 1, height: 1 }), { code: 'D2D_CAPACITY_EXCEEDED' });

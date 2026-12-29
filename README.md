@@ -6,7 +6,7 @@
 
 <p align="center"><strong>Spend your tokens building games, not game engines.</strong></p>
 
-> **Project status: early feasibility spike.** There is now a playable guinea-pig demo (`Courier Chaos`) using a plain Canvas 2D/DOM shell and a Blood/WASM simulation core (JS baseline kept as reference). It is not an installable engine and does not establish a performance win or YouTube Playables compatibility.
+> **Project status: early feasibility spike.** There is now a playable guinea-pig demo (`Courier Chaos`) with a Blood/WASM simulation core, a plain Canvas 2D/DOM shell (default), and a Phaser comparison shell over the same `GameSession`. It is not an installable engine and does not establish a production performance or YouTube Playables compatibility claim.
 
 Disruptor2D is exploring a small, measurable 2D physics subsystem for web games: a Blood/WASM simulation core behind a stable JavaScript API, with a plain web shell handling rendering and input. The broader bet is that a clear API and agent-friendly docs can help developers spend more time on game ideas and less on engine plumbing. Both the runtime-performance and agent-productivity hypotheses still need evidence.
 
@@ -14,10 +14,23 @@ Disruptor2D is exploring a small, measurable 2D physics subsystem for web games:
 
 ## What exists today
 
-- **G0 toolchain evidence:** pinned Blood `v0.0.26` and an actual WASM smoke probe, built with `wasm-ld 23.1.8` and run in Node and headless Chrome.
-- **Draft contracts:** the guinea-pig demo exercises a small JS-baseline API, diagnostic and capability shape. These are not frozen as a production API.
-- **Mocked platform seam:** pause/resume, readiness, audio-toggle and in-memory save/load are local stubs; no YouTube SDK is loaded and no network calls are made.
-- **No production consumer package:** the demo uses the Blood/WASM core in-repo. There are no benchmark results or platform certification evidence.
+- **Blood/WASM sim core:** `core/` Blood module compiled to WASM; JS adapter owns no sim math. Same T02 slice API for JS baseline and Blood/WASM backends.
+- **Playable demo:** `Courier Chaos` runs in `examples/arcade/` (Canvas/DOM default, `phaser.html` comparison shell). Both use the same `GameSession`.
+- **Mocked platform seam:** pause/resume, readiness, audio and in-memory save/load are local stubs. No YouTube SDK or network calls.
+- **Preliminary sim benchmarks:** `npm run bench:sim` compares JS vs Blood/WASM (same workload, matching checksums/overlaps). `npm run bench:session` compares scripted game outcomes. `npm run bench:browser` includes a Phaser Arcade step-timing reference (semantics differ; not an apples-to-apples win claim).
+- **Not done:** no installable consumer package, no frozen production API/ABI, no platform certification evidence.
+
+## Preliminary benchmark (local, sim-only)
+
+`npm run bench:sim` (Node, same seed/workload, identical checksum/overlaps):
+
+| Bodies | Steps | JS median | Blood/WASM median | Ratio |
+|---:|---:|---:|---:|---:|
+| 120 | 3000 | 0.01125 ms/step | 0.00829 ms/step | 1.36x |
+| 1,200 | 500 | 1.2765 ms/step | 0.8700 ms/step | 1.47x |
+| 12,000 | 20 | 146.32 ms/step | 100.65 ms/step | 1.46x |
+
+Caveats: one machine/run, sim-only (no rendering), O(n²) AABB overlap, JS↔WASM call overhead included, small-N workloads can favor JS, and Phaser browser numbers are a separate non-apples-to-apples timing reference. Not a production performance claim.
 
 ## Run the guinea-pig demo
 
@@ -31,9 +44,19 @@ npm run demo
 
 Open the local URL printed by Vite. Use arrow keys/WASD or drag in the arena. The mock host controls intentionally simulate lifecycle/audio signals only; they are not the YouTube SDK.
 
-The demo defaults to the Blood/WASM backend (simulation state in WASM linear memory, Blood step/overlap math). Add `?backend=js` to use the JS baseline reference. Both paths share the same T02 slice API and are parity-tested in Node.
+- Default shell: Canvas/DOM + Blood/WASM (`/`).
+- Phaser comparison shell (same `GameSession`): `/phaser.html`.
+- JS baseline reference: add `?backend=js`.
 
-Create a production build with `npm run build` (output: `dist/arcade/`). The demo build has not been checked against Playables package limits.
+Useful commands:
+
+```sh
+npm test          # JS + Blood core + WASM parity + session tests
+npm run build     # dist/arcade (includes both demo pages)
+npm run bench:sim # JS vs Blood/WASM sim benchmark
+npm run bench:session # scripted game-session parity/timing
+npm run bench:browser # browser bench incl. Phaser Arcade timing reference (open shown URL)
+```
 
 ## G0 WASM smoke probe
 
@@ -71,11 +94,11 @@ The core owns deterministic numeric simulation. JavaScript/TypeScript owns rende
 
 The project is following explicit gates rather than treating the roadmap as shipped functionality:
 
-1. **G0 — toolchain viability:** minimal Blood-to-WASM probe passed. Full physics behavior is not tested.
-2. **G0-YT — platform feasibility:** policy/access review is conditional; official portal/Test Suite, device, SDK, and CSP evidence remain unavailable or not run.
-3. **G0-AX — agent contract:** draft schemas and API exist; executable contract probe is still outstanding.
-4. **T02 onward:** freeze the ABI and consumer contract before implementing the core, bindings, and adapter.
-5. **Runtime and token-to-playable evaluation:** no results yet. TTP is dry-run only; no live model calls or paid inference are authorized.
+1. **G0 — toolchain viability:** minimal Blood-to-WASM probe passed (not full physics behavior).
+2. **G0-YT — platform feasibility:** conditional; official portal/Test Suite/device/SDK/CSP evidence not run.
+3. **G0-AX — agent contract:** draft schemas/API exist; parity tests pass for the slice, but production contract/freeze still pending.
+4. **T02 onward:** slice contract frozen provisionally; core/adapter continue behind the same API.
+5. **Runtime/TTP:** preliminary sim benchmarks exist (JS vs Blood/WASM; Phaser timing reference is not apples-to-apples). TTP remains dry-run only.
 
 See [`docs/status.md`](docs/status.md) for the current gate ledger and [`docs/AGENTS.md`](docs/AGENTS.md) for the full engineering plan and non-negotiable rules.
 

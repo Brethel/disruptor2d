@@ -66,7 +66,7 @@ async function runCase(name, factory, { bodies = 200, staticBodies = 40, steps =
   };
 }
 
-const config = { bodies: 90, staticBodies: 30, steps: 3000, dt: 1 / 60, seed: 42 };
+const config = { bodies: 9000, staticBodies: 3000, steps: 20, dt: 1 / 60, seed: 42 };
 const js = await runCase('js-baseline', createWorld, config);
 const wasm = await runCase('blood-wasm', createWasmWorld, config);
 const ratio = js.stepMs.median / wasm.stepMs.median;
