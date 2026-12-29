@@ -36,3 +36,17 @@ test('WASM adapter reports invalid handles', async () => {
   world.removeBody(body);
   assert.throws(() => world.readPosition(body), (e) => e.code === 'D2D_INVALID_HANDLE');
 });
+
+test('WASM adapter stress: many steps stay stable', async () => {
+  const world = await createWasmWorld({ fixedDt: 1 / 60, capacity: 32 });
+  const a = world.addBody({ x: 0, y: 0, vx: 10, vy: 0, width: 2, height: 2 });
+  const b = world.addBody({ x: 1000, y: 0, width: 2, height: 2, type: 'static' });
+  let overlaps = 0;
+  world.onOverlap(() => { overlaps++; });
+  for (let i = 0; i < 2000; i++) world.step(1);
+  const pos = world.readPosition(a);
+  assert.ok(Math.abs(pos.x - (10 * 2000 / 60)) < 1e-9);
+  assert.equal(pos.y, 0);
+  assert.equal(overlaps, 0);
+  assert.equal(world.readPosition(b).x, 1000);
+});

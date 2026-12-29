@@ -70,3 +70,52 @@ pub fn detect_overlaps(x: [f64], y: [f64], hw: [f64], hh: [f64], active: [u8], d
 /// Keep-alive root.
 @export("d2d_root")
 pub fn root() -> u32 { 1 }
+
+/// Write a body slot into wasm-owned arrays. Returns 0.
+@export("d2d_write_body")
+pub fn write_body(mut x: [f64], mut y: [f64], mut vx: [f64], mut vy: [f64], mut hw: [f64], mut hh: [f64], mut active: [u8], mut dynamic: [u8], slot: u32, px: f64, py: f64, svx: f64, svy: f64, w: f64, h: f64, is_dynamic: u8) -> u32 {
+    let i = slot.to_u64()
+    x[i] = px
+    y[i] = py
+    vx[i] = svx
+    vy[i] = svy
+    hw[i] = w * 0.5
+    hh[i] = h * 0.5
+    active[i] = 1
+    dynamic[i] = is_dynamic
+    0
+}
+
+@export("d2d_remove")
+pub fn remove(mut active: [u8], slot: u32) -> u32 {
+    active[slot.to_u64()] = 0
+    0
+}
+
+@export("d2d_set_velocity")
+pub fn set_velocity(mut vx: [f64], mut vy: [f64], slot: u32, svx: f64, svy: f64) -> u32 {
+    let i = slot.to_u64()
+    vx[i] = svx
+    vy[i] = svy
+    0
+}
+
+@export("d2d_set_position")
+pub fn set_position(mut x: [f64], mut y: [f64], slot: u32, px: f64, py: f64) -> u32 {
+    let i = slot.to_u64()
+    x[i] = px
+    y[i] = py
+    0
+}
+
+@export("d2d_read_x")
+pub fn read_x(x: [f64], slot: u32) -> f64 { x[slot.to_u64()] }
+
+@export("d2d_read_y")
+pub fn read_y(y: [f64], slot: u32) -> f64 { y[slot.to_u64()] }
+
+@export("d2d_is_active")
+pub fn is_active(active: [u8], slot: u32) -> u32 { if active[slot.to_u64()] == 1 { 1 } else { 0 } }
+
+@export("d2d_is_dynamic")
+pub fn is_dynamic(dynamic: [u8], slot: u32) -> u32 { if dynamic[slot.to_u64()] == 1 { 1 } else { 0 } }
