@@ -16,6 +16,7 @@
     "test:wasm": "node --test packages/wasm/parity.test.mjs",
     "bench:sim": "node bench/runtime/run.mjs",
     "bench:browser": "vite --config bench/runtime/vite.config.js",
+    "bench:session": "node bench/runtime/run-session.mjs",
     "test:contracts": "node --test examples/arcade/test/*.test.js"
   },
   "devDependencies": {
