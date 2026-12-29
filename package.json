@@ -14,6 +14,7 @@
     "test": "node --test examples/arcade/test/*.test.js core/test-core.mjs packages/wasm/parity.test.mjs",
     "test:core": "node --test core/test-core.mjs",
     "test:wasm": "node --test packages/wasm/parity.test.mjs",
+    "bench:sim": "node bench/runtime/run.mjs",
     "test:contracts": "node --test examples/arcade/test/*.test.js"
   },
   "devDependencies": {
