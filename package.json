@@ -15,9 +15,11 @@
     "test:core": "node --test core/test-core.mjs",
     "test:wasm": "node --test packages/wasm/parity.test.mjs",
     "bench:sim": "node bench/runtime/run.mjs",
+    "bench:browser": "vite --config bench/runtime/vite.config.js",
     "test:contracts": "node --test examples/arcade/test/*.test.js"
   },
   "devDependencies": {
+    "phaser": "^4.3.0",
     "vite": "8.4.6"
   }
 }
