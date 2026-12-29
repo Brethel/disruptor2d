@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { createWorld } from './simulation.js';
+import { createWorld as createJsWorld } from './simulation.js';
 
 const WIDTH = 840;
 const HEIGHT = 520;
@@ -16,15 +16,16 @@ const BOT_STARTS = [
 ];
 
 class CourierScene extends Phaser.Scene {
-  constructor(host, onHostReady) {
+  constructor(host, onHostReady, createSimulationWorld = createJsWorld) {
     super('courier-chaos');
     this.host = host;
     this.onHostReady = onHostReady;
+    this.createSimulationWorld = createSimulationWorld;
     this.readySignaled = false;
   }
 
   create() {
-    this.world = createWorld({ capacity: 32, fixedDt: FIXED_DT });
+    this.ready = false;
     this.accumulator = 0;
     this.remaining = 45;
     this.score = 0;
@@ -33,63 +34,72 @@ class CourierScene extends Phaser.Scene {
     this.hitCooldown = 0;
     this.finished = false;
     this.drawArena();
-    this.playerHandle = this.world.addBody({ x: 420, y: 260, width: 26, height: 26 });
-    this.player = this.add.rectangle(420, 260, 26, 26, 0x71e2bd).setStrokeStyle(2, 0xe5fff7);
-    this.parcelSprites = new Map();
-    this.botSprites = new Map();
-    this.botHandles = new Set();
-
     this.createHud();
+    this.message.setText('Loading simulation...');
 
-    for (const [px, py] of PARCELS) {
-      const handle = this.world.addBody({ x: px, y: py, width: 20, height: 20, type: 'static' });
-      const sprite = this.add.rectangle(px, py, 16, 16, 0xffcb66).setStrokeStyle(2, 0xffefbd);
-      this.parcelSprites.set(handle, sprite);
-    }
+    void Promise.resolve(this.createSimulationWorld({ capacity: 32, fixedDt: FIXED_DT })).then((world) => {
+      this.world = world;
+      this.playerHandle = this.world.addBody({ x: 420, y: 260, width: 26, height: 26 });
+      this.player = this.add.rectangle(420, 260, 26, 26, 0x71e2bd).setStrokeStyle(2, 0xe5fff7);
+      this.parcelSprites = new Map();
+      this.botSprites = new Map();
+      this.botHandles = new Set();
 
-    const botColors = [0xff786f, 0xff8a55, 0xf56b9d];
-    BOT_STARTS.forEach((bot, index) => {
-      const handle = this.world.addBody({ ...bot, width: 30, height: 30 });
-      const sprite = this.add.rectangle(bot.x, bot.y, 30, 30, botColors[index])
-        .setStrokeStyle(2, 0xffe5df)
-        .setData('vx', bot.vx)
-        .setData('vy', bot.vy);
-      this.botHandles.add(handle);
-      this.botSprites.set(handle, sprite);
-    });
-
-    this.world.onOverlap((first, second) => this.handleOverlap(first, second));
-    this.cursors = this.input.keyboard.createCursorKeys();
-    this.keys = this.input.keyboard.addKeys('W,A,S,D,R');
-    this.playerPosition = { x: 0, y: 0 };
-    this.botPosition = { x: 0, y: 0 };
-
-    this.unsubscribers = [
-      this.host.onPause(() => this.scene.pause()),
-      this.host.onResume(() => this.scene.resume()),
-      this.host.onAudioEnabledChange(() => this.refreshHud()),
-    ];
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      for (const unsubscribe of this.unsubscribers) unsubscribe();
-    });
-
-    this.host.loadData().then((data) => {
-      if (data && Number.isFinite(data.bestScore)) {
-        this.bestScore = Math.max(0, data.bestScore);
-        this.refreshHud();
+      for (const [px, py] of PARCELS) {
+        const handle = this.world.addBody({ x: px, y: py, width: 20, height: 20, type: 'static' });
+        const sprite = this.add.rectangle(px, py, 16, 16, 0xffcb66).setStrokeStyle(2, 0xffefbd);
+        this.parcelSprites.set(handle, sprite);
       }
-    }).catch(() => {
-      this.message.setText('Save data unavailable — starting a fresh run.');
-    });
 
-    this.game.events.once(Phaser.Core.Events.POST_RENDER, () => {
-      this.host.firstFrameReady();
-      this.host.gameReady();
-      this.readySignaled = true;
-      this.onHostReady();
-    });
+      const botColors = [0xff786f, 0xff8a55, 0xf56b9d];
+      BOT_STARTS.forEach((bot, index) => {
+        const handle = this.world.addBody({ ...bot, width: 30, height: 30 });
+        const sprite = this.add.rectangle(bot.x, bot.y, 30, 30, botColors[index])
+          .setStrokeStyle(2, 0xffe5df)
+          .setData('vx', bot.vx)
+          .setData('vy', bot.vy);
+        this.botHandles.add(handle);
+        this.botSprites.set(handle, sprite);
+      });
 
-    this.refreshHud();
+      this.world.onOverlap((first, second) => this.handleOverlap(first, second));
+      this.cursors = this.input.keyboard.createCursorKeys();
+      this.keys = this.input.keyboard.addKeys('W,A,S,D,R');
+      this.playerPosition = { x: 0, y: 0 };
+      this.botPosition = { x: 0, y: 0 };
+
+      this.unsubscribers = [
+        this.host.onPause(() => this.scene.pause()),
+        this.host.onResume(() => this.scene.resume()),
+        this.host.onAudioEnabledChange(() => this.refreshHud()),
+      ];
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+        for (const unsubscribe of this.unsubscribers || []) unsubscribe();
+      });
+
+      this.host.loadData().then((data) => {
+        if (data && Number.isFinite(data.bestScore)) {
+          this.bestScore = Math.max(0, data.bestScore);
+          this.refreshHud();
+        }
+      }).catch(() => {
+        this.message.setText('Save data unavailable — starting a fresh run.');
+      });
+
+      this.game.events.once(Phaser.Core.Events.POST_RENDER, () => {
+        if (this.readySignaled) return;
+        this.host.firstFrameReady();
+        this.host.gameReady();
+        this.readySignaled = true;
+        this.onHostReady();
+      });
+
+      this.message.setText('Move • collect 8 parcels • dodge the bots');
+      this.ready = true;
+      this.refreshHud();
+    }).catch((error) => {
+      this.message.setText(`Simulation failed to load: ${error?.message ?? error}`);
+    });
   }
 
   drawArena() {
@@ -223,6 +233,7 @@ class CourierScene extends Phaser.Scene {
   }
 
   update(_time, delta) {
+    if (!this.ready) return;
     if (Phaser.Input.Keyboard.JustDown(this.keys.R)) {
       this.scene.restart();
       return;
@@ -250,8 +261,8 @@ class CourierScene extends Phaser.Scene {
   }
 }
 
-export function createCourierGame({ host, onHostReady = () => {} }) {
-  const scene = new CourierScene(host, onHostReady);
+export function createCourierGame({ host, onHostReady = () => {}, createSimulationWorld } = {}) {
+  const scene = new CourierScene(host, onHostReady, createSimulationWorld);
   return new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
