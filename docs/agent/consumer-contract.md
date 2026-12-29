@@ -1,82 +1,48 @@
 # Disruptor2D consumer contract (DRAFT)
 
-Status: **DRAFT / UNVERIFIED (AX01).** No production implementation exists. This defines the intended minimal stable JS/TS surface to freeze at T02/G1.
+Status: **DRAFT / NOT FROZEN.** `examples/arcade/src/simulation.js` now provides a small typed-array JavaScript baseline for the guinea-pig game. It is not the Blood/WASM core, not a published package, and not evidence of backend parity. T02 still must review and freeze the public contract before it becomes a production API.
 
-## Design goals
+## Current prototype surface
 
-- Small, discoverable, agent-consumable API (few calls to make something playable).
-- Stable JS/TS API; WASM internals may change behind it.
-- Explicit units/defaults/limits/capabilities. Unsupported behavior is a structured diagnostic, not a silent no-op.
-- Same contract for WASM backend and JS fallback.
+```js
+const world = createWorld({ capacity: 32, fixedDt: 1 / 60 });
+const player = world.addBody({ x: 100, y: 100, width: 26, height: 26 });
+const parcel = world.addBody({ x: 180, y: 100, width: 20, height: 20, type: 'static' });
 
-## Minimal API (draft)
-
-```ts
-// DRAFT — names/signatures may change at T02 freeze.
-type Backend = "wasm" | "js-fallback";
-
-interface WorldConfig {
-  dt: number;              // fixed step seconds, e.g. 1/60
-  gravityX?: number;       // default 0 (world units/s^2)
-  gravityY?: number;       // default 0
-  maxBodies: number;
-}
-
-interface BodyDef {
-  x: number; y: number;   // world units
-  vx?: number; vy?: number;
-  width: number; height: number; // AABB half? TBD at T02 (must be explicit)
-  type: "dynamic" | "static";
-}
-
-interface World {
-  step(n?: number): StepResult;          // default 1 fixed step
-  addBody(def: BodyDef): BodyHandle;     // or D2D_* diagnostic
-  removeBody(id: BodyHandle): void;
-  getPosition(id: BodyHandle): { x: number; y: number };
-  getEvents(): readonly SimEvent[];      // collisions/triggers; drained/queried per contract
-  reset(config?: Partial<WorldConfig>): void;
-  capabilities(): CapabilityManifest;
-}
-
-function createWorld(config: WorldConfig): Promise<World> | World; // TBD (async if WASM load)
+world.onOverlap((firstHandle, secondHandle) => {
+  // Handles are stable integers for this world's lifetime.
+});
+world.setVelocity(player, 120, 0);
+world.step(); // one fixed step; optionally step(1..8)
+world.readPosition(player, reusableOutputObject);
+world.removeBody(parcel);
+world.capabilities();
 ```
 
-## Units / defaults (TBD at T02)
+### Prototype behavior and limits
 
-- Coordinates: world units (mapping to pixels defined by adapter; document explicitly).
-- Time: fixed `dt` seconds per step.
-- Shapes (MVP): AABB only. Circles/joints/CCD unsupported unless declared in capabilities.
+- Units are caller-defined; the demo uses pixels and seconds.
+- `width`/`height` are full AABB dimensions, not half-extents.
+- Bodies are `dynamic` by default or `static`; only dynamic bodies integrate velocity.
+- Overlap callbacks fire for every overlapping non-static/static pair on each fixed step. There is no collision response or pair-start event yet.
+- `capacity` is 1–128; handles are integers and removed slots are not reused. One `step()` call accepts 1–8 steps.
+- `readPosition(handle, out)` can reuse `out` to avoid a result allocation.
+- Current draft diagnostic codes include `D2D_BAD_CONFIG`, `D2D_CAPACITY_EXCEEDED`, `D2D_INVALID_HANDLE`, and `D2D_UNSUPPORTED_FEATURE`.
+- Unsupported today: gravity, rotation, shape types beyond AABB, collision resolution, joints, CCD, and WASM backend.
 
-## Diagnostics (D2D_*)
+## Mock platform seam
 
-Errors/unsupported cases return/throw structured diagnostics (see `contracts/diagnostic.schema.json`):
-
-- `D2D_BAD_CONFIG` — invalid config/units/range; action: show valid range.
-- `D2D_UNSUPPORTED_FEATURE` — feature not in capabilities; action: check `capabilities()`.
-- `D2D_CAPACITY_EXCEEDED` — maxBodies/maxEvents exceeded; action: reduce count or raise declared limit.
-- `D2D_INVALID_HANDLE` — unknown/destroyed body id.
-- `D2D_WASM_LOAD_FAILED` — backend unavailable; action: check asset path/CSP/backend support.
+`examples/arcade/src/mock-playables-host.js` is intentionally a local stub. It exposes readiness notifications, pause/resume, audio-enabled state, and an in-memory `loadData`/`saveData` pair. It does not load YouTube’s SDK, persist data across page reloads, or make network calls. Its existence does not establish Playables compatibility.
 
 ## Capability manifest
 
-Machine-readable `capabilities()` result validated by `contracts/capabilities.schema.json`. Agents must check capabilities before using optional features.
+`world.capabilities()` returns the current draft manifest. The schema draft is `contracts/capabilities.schema.json`; the diagnostic schema draft is `contracts/diagnostic.schema.json`. Automated JSON Schema validation is not wired yet.
 
-## G0-AX probe criteria (feasibility)
+## Next contract gates
 
-PASS/CONDITIONAL when:
-- A consumer agent can discover entry point (`docs/agent/QUICKSTART.md`) and contract in small context.
-- Schemas validate sample capability/diagnostic fixtures.
-- A narrow executable probe (post-T01) can: create world, add 2 bodies, step, read positions, observe one collision event, and get a structured diagnostic on bad input.
-- Headless deterministic replay path is feasible (same seed/config => same positions/events).
+1. T02 freezes handle/body/unit/fixed-step/overlap/error semantics and marks this JS baseline as the reference contract.
+2. T03 implements Blood core behavior against the same fixtures.
+3. T04 connects the JS API to WASM and verifies memory ownership, loading, and matching behavior.
+4. AX02 adds schema validation and headless/replay consumer tests.
 
-Current status: schemas/contract drafted; executable probe BLOCKED on G0 toolchain/core.
-
-## Quickstart outline (consumer)
-
-1. Install pinned package.
-2. `createWorld({ dt: 1/60, gravityY: 0, maxBodies: 256 })`.
-3. `addBody(...)` for player/enemy.
-4. Game loop: accumulate dt, call `step()` fixed times, `getPosition()` for render sync.
-5. Read `getEvents()` for collisions.
-6. On error, read `code`/`action` from diagnostic.
+Until these gates pass, describe the API as a prototype only.

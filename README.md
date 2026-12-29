@@ -6,7 +6,7 @@
 
 <p align="center"><strong>Spend your tokens building games, not game engines.</strong></p>
 
-> **Project status: early feasibility spike.** Today this is a strategy, evidence, and WASM-probe repository—not an installable engine or Phaser adapter yet. The G0 smoke probe shows that Blood can compile a small WASM module that runs in Node and Chrome. It does not demonstrate game-physics behavior, a performance win, or YouTube Playables compatibility.
+> **Project status: early feasibility spike.** There is now a playable Phaser 4 guinea-pig demo using a temporary typed-array JavaScript simulation baseline and local Playables-host stubs. It is not an installable engine, the Blood/WASM probe is not connected to the game, and the demo does not establish a performance win or YouTube Playables compatibility.
 
 Disruptor2D is exploring a small, measurable physics subsystem for Phaser 4 games: a Blood/WASM simulation core behind a stable JavaScript API, with Phaser handling rendering and input. The broader bet is that a clear API and agent-friendly docs can help developers spend more time on game ideas and less on engine plumbing. Both the runtime-performance and agent-productivity hypotheses still need evidence.
 
@@ -15,9 +15,23 @@ Disruptor2D is exploring a small, measurable physics subsystem for Phaser 4 game
 ## What exists today
 
 - **G0 toolchain evidence:** pinned Blood `v0.0.26` and an actual WASM smoke probe, built with `wasm-ld 23.1.8` and run in Node and headless Chrome.
-- **Draft contracts:** proposed agent-facing API, diagnostic and capability schemas. These are not frozen or implemented.
-- **Feasibility notes:** Phaser 4 integration, Playables requirements/access, runtime benchmark design, and a dry-run-only Token-to-Playable pilot plan.
-- **No production core or package:** no installable npm package, working adapter, playable demo, benchmark results, or platform certification evidence yet.
+- **Draft contracts:** the guinea-pig demo exercises a small JS-baseline API, diagnostic and capability shape. These are not frozen as a production API.
+- **Mocked platform seam:** pause/resume, readiness, audio-toggle and in-memory save/load are local stubs; no YouTube SDK is loaded and no network calls are made.
+- **No production Blood/WASM core or consumer package:** the G0 WASM probe remains separate from the game. There are no benchmark results or platform certification evidence.
+
+## Run the guinea-pig demo
+
+Requirements: Node.js 20.19+ (or 22.12+) and npm.
+
+```sh
+npm ci
+npm test
+npm run demo
+```
+
+Open the local URL printed by Vite. Use arrow keys/WASD or drag in the arena. The mock host controls intentionally simulate lifecycle/audio signals only; they are not the YouTube SDK.
+
+Create a production build with `npm run build` (output: `dist/arcade/`). Phaser currently makes the JS bundle larger than Vite's default warning threshold; this demo build has not been checked against Playables package limits.
 
 ## G0 WASM smoke probe
 

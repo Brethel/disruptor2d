@@ -1,0 +1,158 @@
+const DEFAULT_DT = 1 / 60;
+const MAX_STEPS_PER_CALL = 8;
+
+export class DisruptorDiagnostic extends Error {
+  constructor(code, message, action, details = {}) {
+    super(message);
+    this.name = 'DisruptorDiagnostic';
+    this.code = code;
+    this.action = action;
+    this.details = details;
+  }
+}
+
+const manifest = Object.freeze({
+  schemaVersion: '0.1.0',
+  apiVersion: '0.1.0-draft',
+  backend: 'js-baseline',
+  features: Object.freeze({ fixedStep2D: true, bodies: true, aabbOverlap: true, overlapCallbacks: true }),
+  limits: Object.freeze({ maxBodies: 128, maxStepsPerCall: MAX_STEPS_PER_CALL }),
+});
+
+function badConfig(message, details = {}) {
+  return new DisruptorDiagnostic('D2D_BAD_CONFIG', message, 'Use finite positions and positive body dimensions.', details);
+}
+
+function finite(value, field) {
+  if (!Number.isFinite(value)) throw badConfig(`${field} must be a finite number.`, { field, value });
+}
+
+export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DEFAULT_DT } = {}) {
+  if (!Number.isInteger(capacity) || capacity < 1 || capacity > manifest.limits.maxBodies) {
+    throw badConfig(`capacity must be an integer from 1 to ${manifest.limits.maxBodies}.`, { capacity });
+  }
+  if (!Number.isFinite(fixedDt) || fixedDt <= 0 || fixedDt > 0.1) {
+    throw badConfig('fixedDt must be greater than 0 and no more than 0.1 seconds.', { fixedDt });
+  }
+
+  const x = new Float64Array(capacity);
+  const y = new Float64Array(capacity);
+  const vx = new Float64Array(capacity);
+  const vy = new Float64Array(capacity);
+  const halfWidth = new Float64Array(capacity);
+  const halfHeight = new Float64Array(capacity);
+  const active = new Uint8Array(capacity);
+  const dynamic = new Uint8Array(capacity);
+  let allocated = 0;
+  let activeCount = 0;
+  let overlapListener = null;
+
+  function slotFor(handle) {
+    const slot = handle - 1;
+    if (!Number.isInteger(handle) || slot < 0 || slot >= allocated || !active[slot]) {
+      throw new DisruptorDiagnostic('D2D_INVALID_HANDLE', 'Body handle is invalid or has been removed.', 'Use a handle returned by addBody and do not use it after removeBody.', { handle });
+    }
+    return slot;
+  }
+
+  const world = {
+    fixedDt,
+
+    addBody(definition) {
+      const { x: px, y: py, vx: speedX = 0, vy: speedY = 0, width, height, type = 'dynamic' } = definition ?? {};
+      finite(px, 'x');
+      finite(py, 'y');
+      finite(speedX, 'vx');
+      finite(speedY, 'vy');
+      finite(width, 'width');
+      finite(height, 'height');
+      if (width <= 0 || height <= 0) throw badConfig('width and height must be positive full AABB dimensions.', { width, height });
+      if (type !== 'dynamic' && type !== 'static') throw badConfig('type must be "dynamic" or "static".', { type });
+      if (allocated >= capacity) {
+        throw new DisruptorDiagnostic('D2D_CAPACITY_EXCEEDED', 'World body capacity is exhausted.', 'Create a world with a larger capacity or remove unused bodies.', { capacity });
+      }
+
+      const slot = allocated++;
+      x[slot] = px;
+      y[slot] = py;
+      vx[slot] = speedX;
+      vy[slot] = speedY;
+      halfWidth[slot] = width / 2;
+      halfHeight[slot] = height / 2;
+      active[slot] = 1;
+      dynamic[slot] = type === 'dynamic' ? 1 : 0;
+      activeCount++;
+      return slot + 1;
+    },
+
+    removeBody(handle) {
+      const slot = slotFor(handle);
+      active[slot] = 0;
+      activeCount--;
+    },
+
+    setVelocity(handle, speedX, speedY) {
+      finite(speedX, 'vx');
+      finite(speedY, 'vy');
+      const slot = slotFor(handle);
+      if (!dynamic[slot]) throw new DisruptorDiagnostic('D2D_UNSUPPORTED_FEATURE', 'Static bodies cannot be assigned velocity.', 'Use a dynamic body for movement.', { handle });
+      vx[slot] = speedX;
+      vy[slot] = speedY;
+    },
+
+    setPosition(handle, px, py) {
+      finite(px, 'x');
+      finite(py, 'y');
+      const slot = slotFor(handle);
+      x[slot] = px;
+      y[slot] = py;
+    },
+
+    readPosition(handle, out) {
+      const slot = slotFor(handle);
+      const target = out ?? { x: 0, y: 0 };
+      target.x = x[slot];
+      target.y = y[slot];
+      return target;
+    },
+
+    onOverlap(listener) {
+      if (typeof listener !== 'function') throw badConfig('overlap listener must be a function.');
+      overlapListener = listener;
+    },
+
+    step(steps = 1) {
+      if (!Number.isInteger(steps) || steps < 1 || steps > MAX_STEPS_PER_CALL) {
+        throw badConfig(`steps must be an integer from 1 to ${MAX_STEPS_PER_CALL}.`, { steps });
+      }
+      for (let step = 0; step < steps; step++) {
+        for (let i = 0; i < allocated; i++) {
+          if (active[i] && dynamic[i]) {
+            x[i] += vx[i] * fixedDt;
+            y[i] += vy[i] * fixedDt;
+          }
+        }
+        if (!overlapListener) continue;
+        for (let i = 0; i < allocated; i++) {
+          if (!active[i]) continue;
+          for (let j = i + 1; j < allocated; j++) {
+            if (!active[j] || (!dynamic[i] && !dynamic[j])) continue;
+            if (Math.abs(x[i] - x[j]) < halfWidth[i] + halfWidth[j] && Math.abs(y[i] - y[j]) < halfHeight[i] + halfHeight[j]) {
+              overlapListener(i + 1, j + 1);
+            }
+          }
+        }
+      }
+    },
+
+    capabilities() {
+      return manifest;
+    },
+
+    get activeBodyCount() {
+      return activeCount;
+    },
+  };
+
+  return world;
+}

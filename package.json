@@ -1,0 +1,22 @@
+{
+  "name": "disruptor2d",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "bootstrap": "npm ci",
+    "build": "vite --config examples/arcade/vite.config.js build",
+    "demo": "vite --config examples/arcade/vite.config.js",
+    "test": "node --test examples/arcade/test/*.test.js",
+    "test:contracts": "node --test examples/arcade/test/*.test.js"
+  },
+  "dependencies": {
+    "phaser": "4.3.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.6"
+  }
+}

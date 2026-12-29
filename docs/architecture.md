@@ -30,7 +30,7 @@ Blood module (WASM) <-> JS memory (typed views)
 |---|---|---|---|
 | Core simulation | `core/` | Bodies, fixed-step, AABB/collision/events | not started |
 | WASM package/bindings | `packages/wasm/` | Build artifacts, ABI, TS loader/bindings | not started |
-| Phaser adapter | `packages/phaser/` | Thin adapter over stable JS API | not started |
+| Phaser adapter / demo shell | `examples/arcade/` | Phaser 4 guinea-pig game using temporary JS baseline + local host stub | in progress; no Blood/WASM adapter yet |
 | Platform adapters | `packages/platform/` | web/YouTube/headless adapters | not started |
 | Bench/runtime | `bench/runtime/` | Workloads, JS baseline, runner, raw results | not started |
 | Token-to-playable | `bench/token-to-playable/` | Locked specs/harness/runs | not started |

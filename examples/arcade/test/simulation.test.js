@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createWorld, DisruptorDiagnostic } from '../src/simulation.js';
+
+test('fixed-step integration moves a body by velocity times dt', () => {
+  const world = createWorld({ fixedDt: 0.05 });
+  const body = world.addBody({ x: 10, y: 4, vx: 2, vy: -2, width: 10, height: 10 });
+  world.step();
+  assert.deepEqual(world.readPosition(body), { x: 10.1, y: 3.9 });
+});
+
+test('AABB overlap callback fires for dynamic/static overlap', () => {
+  const world = createWorld({ fixedDt: 1 / 60 });
+  const mover = world.addBody({ x: 0, y: 0, vx: 60, width: 10, height: 10 });
+  const target = world.addBody({ x: 10, y: 0, width: 10, height: 10, type: 'static' });
+  const overlaps = [];
+  world.onOverlap((a, b) => overlaps.push([a, b]));
+  world.step();
+  assert.deepEqual(overlaps, [[mover, target]]);
+});
+
+test('invalid config, stale handles and capacity have stable diagnostics', () => {
+  assert.throws(() => createWorld({ capacity: 129 }), { code: 'D2D_BAD_CONFIG' });
+  const world = createWorld({ capacity: 1 });
+  const body = world.addBody({ x: 0, y: 0, width: 1, height: 1 });
+  assert.throws(() => world.addBody({ x: 0, y: 0, width: 1, height: 1 }), { code: 'D2D_CAPACITY_EXCEEDED' });
+  world.removeBody(body);
+  assert.throws(() => world.readPosition(body), (error) => error instanceof DisruptorDiagnostic && error.code === 'D2D_INVALID_HANDLE');
+});
+
+test('same initial conditions produce identical positions', () => {
+  function replay() {
+    const world = createWorld({ fixedDt: 1 / 60 });
+    const body = world.addBody({ x: 12, y: 9, vx: 7, vy: -3, width: 4, height: 4 });
+    world.step(6);
+    return world.readPosition(body);
+  }
+  assert.deepEqual(replay(), replay());
+});
