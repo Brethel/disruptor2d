@@ -67,6 +67,7 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
   let allocated = 0;
   let activeCount = 0;
   let overlapListener = null;
+  const freeSlots = [];
 
   function slotFor(handle) {
     const slot = handle - 1;
@@ -83,13 +84,13 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
       finite(px, 'x'); finite(py, 'y'); finite(speedX, 'vx'); finite(speedY, 'vy'); finite(width, 'width'); finite(height, 'height');
       if (width <= 0 || height <= 0) throw badConfig('width and height must be positive full AABB dimensions.', { width, height });
       if (type !== 'dynamic' && type !== 'static') throw badConfig('type must be "dynamic" or "static".', { type });
-      if (allocated >= capacity) throw new DisruptorDiagnostic('D2D_CAPACITY_EXCEEDED', 'World body capacity is exhausted.', 'Create a world with a larger capacity or remove unused bodies.', { capacity });
-      const slot = allocated++;
+      const slot = freeSlots.length > 0 ? freeSlots.pop() : allocated++;
+      if (slot >= capacity) throw new DisruptorDiagnostic('D2D_CAPACITY_EXCEEDED', 'World body capacity is exhausted.', 'Create a world with a larger capacity or remove unused bodies.', { capacity });
       e.d2d_write_body(x.ptr,x.len,y.ptr,y.len,vx.ptr,vx.len,vy.ptr,vy.len,hw.ptr,hw.len,hh.ptr,hh.len,active.ptr,active.len,dynamic.ptr,dynamic.len,slot,px,py,speedX,speedY,width,height,type === 'dynamic' ? 1 : 0);
       activeCount++;
       return slot + 1;
     },
-    removeBody(handle) { const slot = slotFor(handle); e.d2d_remove(active.ptr, active.len, slot); activeCount--; },
+    removeBody(handle) { const slot = slotFor(handle); e.d2d_remove(active.ptr, active.len, slot); activeCount--; freeSlots.push(slot); },
     setVelocity(handle, speedX, speedY) {
       finite(speedX, 'vx'); finite(speedY, 'vy');
       const slot = slotFor(handle);

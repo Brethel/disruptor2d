@@ -46,6 +46,7 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
   let allocated = 0;
   let activeCount = 0;
   let overlapListener = null;
+  const freeSlots = [];
 
   function slotFor(handle) {
     const slot = handle - 1;
@@ -68,11 +69,11 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
       finite(height, 'height');
       if (width <= 0 || height <= 0) throw badConfig('width and height must be positive full AABB dimensions.', { width, height });
       if (type !== 'dynamic' && type !== 'static') throw badConfig('type must be "dynamic" or "static".', { type });
-      if (allocated >= capacity) {
+      const slot = freeSlots.length > 0 ? freeSlots.pop() : allocated++;
+      if (slot >= capacity) {
         throw new DisruptorDiagnostic('D2D_CAPACITY_EXCEEDED', 'World body capacity is exhausted.', 'Create a world with a larger capacity or remove unused bodies.', { capacity });
       }
 
-      const slot = allocated++;
       x[slot] = px;
       y[slot] = py;
       vx[slot] = speedX;
@@ -89,6 +90,7 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
       const slot = slotFor(handle);
       active[slot] = 0;
       activeCount--;
+      freeSlots.push(slot);
     },
 
     setVelocity(handle, speedX, speedY) {
