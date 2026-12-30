@@ -64,15 +64,24 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
   const outB = buf(alloc(e, maxPairs * 4, 4), maxPairs, maxPairs * 4);
   f64(e,x).fill(0); f64(e,y).fill(0); f64(e,vx).fill(0); f64(e,vy).fill(0); f64(e,hw).fill(0); f64(e,hh).fill(0); u8(e,active).fill(0); u8(e,dynamic).fill(0);
 
+  const generation = new Uint16Array(capacity);
   let allocated = 0;
   let activeCount = 0;
   let overlapListener = null;
   const freeSlots = [];
+  const makeHandle = (slot) => ((generation[slot] << 16) | (slot + 1)) >>> 0;
+  const parseHandle = (handle) => {
+    if (!Number.isInteger(handle) || handle < 1) return null;
+    const slot = (handle & 0xffff) - 1;
+    const gen = (handle >>> 16) & 0xffff;
+    if (slot < 0 || slot >= allocated || e.d2d_is_active(active.ptr, active.len, slot) !== 1 || generation[slot] !== gen) return null;
+    return slot;
+  };
 
   function slotFor(handle) {
-    const slot = handle - 1;
-    if (!Number.isInteger(handle) || slot < 0 || slot >= allocated || e.d2d_is_active(active.ptr, active.len, handle - 1) !== 1) {
-      throw new DisruptorDiagnostic('D2D_INVALID_HANDLE', 'Body handle is invalid or has been removed.', 'Use a handle returned by addBody and do not use it after removeBody.', { handle });
+    const slot = parseHandle(handle);
+    if (slot === null) {
+      throw new DisruptorDiagnostic('D2D_INVALID_HANDLE', 'Body handle is invalid, stale, or has been removed.', 'Use a handle returned by addBody and do not use it after removeBody.', { handle });
     }
     return slot;
   }
@@ -88,9 +97,9 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
       if (slot >= capacity) throw new DisruptorDiagnostic('D2D_CAPACITY_EXCEEDED', 'World body capacity is exhausted.', 'Create a world with a larger capacity or remove unused bodies.', { capacity });
       e.d2d_write_body(x.ptr,x.len,y.ptr,y.len,vx.ptr,vx.len,vy.ptr,vy.len,hw.ptr,hw.len,hh.ptr,hh.len,active.ptr,active.len,dynamic.ptr,dynamic.len,slot,px,py,speedX,speedY,width,height,type === 'dynamic' ? 1 : 0);
       activeCount++;
-      return slot + 1;
+      return makeHandle(slot);
     },
-    removeBody(handle) { const slot = slotFor(handle); e.d2d_remove(active.ptr, active.len, slot); activeCount--; freeSlots.push(slot); },
+    removeBody(handle) { const slot = slotFor(handle); e.d2d_remove(active.ptr, active.len, slot); generation[slot] = (generation[slot] + 1) & 0xffff; activeCount--; freeSlots.push(slot); },
     setVelocity(handle, speedX, speedY) {
       finite(speedX, 'vx'); finite(speedY, 'vy');
       const slot = slotFor(handle);
@@ -117,7 +126,7 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
             throw new DisruptorDiagnostic('D2D_CAPACITY_EXCEEDED', 'Overlap pair buffer overflow.', 'Increase maxOverlapPairs or reduce body density.', { overlapPairs: n, maxOverlapPairs: outA.len });
           }
           const oa = u32(e,outA); const ob = u32(e,outB);
-          for (let i = 0; i < n; i++) overlapListener(oa[i], ob[i]);
+          for (let i = 0; i < n; i++) overlapListener(makeHandle(oa[i] - 1), makeHandle(ob[i] - 1));
         }
       }
     },

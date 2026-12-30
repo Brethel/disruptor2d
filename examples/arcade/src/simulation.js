@@ -43,15 +43,24 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
   const halfHeight = new Float64Array(capacity);
   const active = new Uint8Array(capacity);
   const dynamic = new Uint8Array(capacity);
+  const generation = new Uint16Array(capacity);
   let allocated = 0;
   let activeCount = 0;
   let overlapListener = null;
   const freeSlots = [];
+  const makeHandle = (slot) => ((generation[slot] << 16) | (slot + 1)) >>> 0;
+  const parseHandle = (handle) => {
+    if (!Number.isInteger(handle) || handle < 1) return null;
+    const slot = (handle & 0xffff) - 1;
+    const gen = (handle >>> 16) & 0xffff;
+    if (slot < 0 || slot >= allocated || active[slot] !== 1 || generation[slot] !== gen) return null;
+    return slot;
+  };
 
   function slotFor(handle) {
-    const slot = handle - 1;
-    if (!Number.isInteger(handle) || slot < 0 || slot >= allocated || !active[slot]) {
-      throw new DisruptorDiagnostic('D2D_INVALID_HANDLE', 'Body handle is invalid or has been removed.', 'Use a handle returned by addBody and do not use it after removeBody.', { handle });
+    const slot = parseHandle(handle);
+    if (slot === null) {
+      throw new DisruptorDiagnostic('D2D_INVALID_HANDLE', 'Body handle is invalid, stale, or has been removed.', 'Use a handle returned by addBody and do not use it after removeBody.', { handle });
     }
     return slot;
   }
@@ -83,12 +92,13 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
       active[slot] = 1;
       dynamic[slot] = type === 'dynamic' ? 1 : 0;
       activeCount++;
-      return slot + 1;
+      return makeHandle(slot);
     },
 
     removeBody(handle) {
       const slot = slotFor(handle);
       active[slot] = 0;
+      generation[slot] = (generation[slot] + 1) & 0xffff;
       activeCount--;
       freeSlots.push(slot);
     },
@@ -140,7 +150,7 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
           for (let j = i + 1; j < allocated; j++) {
             if (!active[j] || (!dynamic[i] && !dynamic[j])) continue;
             if (Math.abs(x[i] - x[j]) < halfWidth[i] + halfWidth[j] && Math.abs(y[i] - y[j]) < halfHeight[i] + halfHeight[j]) {
-              overlapListener(i + 1, j + 1);
+              overlapListener(makeHandle(i), makeHandle(j));
             }
           }
         }

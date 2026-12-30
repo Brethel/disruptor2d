@@ -69,3 +69,13 @@ test('WASM adapter parity: 1200 bodies match JS', async () => {
   const wasm = await run(createWasmWorld);
   assert.deepEqual(wasm, js);
 });
+
+test('WASM adapter rejects stale handles after slot reuse', async () => {
+  const world = await createWasmWorld({ capacity: 1 });
+  const a = world.addBody({ x: 0, y: 0, width: 1, height: 1 });
+  world.removeBody(a);
+  const b = world.addBody({ x: 1, y: 0, width: 1, height: 1 });
+  assert.notEqual(a, b);
+  assert.throws(() => world.readPosition(a), (e) => e.code === 'D2D_INVALID_HANDLE');
+  assert.deepEqual(world.readPosition(b), { x: 1, y: 0 });
+});
