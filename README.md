@@ -91,7 +91,8 @@ const pos = world.readPosition(player); // { x, y }
 Useful commands:
 
 ```sh
-npm test          # JS + Blood core + WASM parity + session tests
+npm test          # unit + parity + session + replay fixtures
+npm run test:replay # golden replay fixtures only
 npm run build     # dist/arcade
 npm run bench:sim # JS vs Blood/WASM sim benchmark
 npm run bench:session # scripted game-session parity/timing
