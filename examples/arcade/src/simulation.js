@@ -73,22 +73,17 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
     grid.clear();
     for (let i = 0; i < allocated; i++) {
       if (!active[i]) continue;
-      const minCx = Math.floor((x[i] - halfWidth[i]) / CELL);
-      const maxCx = Math.floor((x[i] + halfWidth[i]) / CELL);
-      const minCy = Math.floor((y[i] - halfHeight[i]) / CELL);
-      const maxCy = Math.floor((y[i] + halfHeight[i]) / CELL);
-      for (let cx = minCx; cx <= maxCx; cx++) {
-        for (let cy = minCy; cy <= maxCy; cy++) {
-          const k = gridKey(cx, cy);
-          const list = grid.get(k);
-          if (list) {
-            for (let l = 0; l < list.length; l++) fn(i, list[l]);
-            list.push(i);
-          } else {
-            grid.set(k, [i]);
-          }
+      const cx = Math.floor(x[i] / CELL);
+      const cy = Math.floor(y[i] / CELL);
+      for (let ox = -1; ox <= 1; ox++) {
+        for (let oy = -1; oy <= 1; oy++) {
+          const list = grid.get(gridKey(cx + ox, cy + oy));
+          if (list) for (let l = 0; l < list.length; l++) fn(i, list[l]);
         }
       }
+      const k = gridKey(cx, cy);
+      const list = grid.get(k);
+      if (list) list.push(i); else grid.set(k, [i]);
     }
   }
 
