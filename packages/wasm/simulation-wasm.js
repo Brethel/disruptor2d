@@ -134,6 +134,8 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
       return { ...manifest, limits: { ...manifest.limits, maxBodies: capacity, maxOverlapPairs: maxPairs } };
     },
     destroy() {
+      if (this._destroyed) return;
+      this._destroyed = true;
       for (const b of [x, y, vx, vy, hw, hh, active, dynamic, outA, outB]) e.blood_free(b.ptr, b.bytes);
     },
     get activeBodyCount() { return activeCount; },
