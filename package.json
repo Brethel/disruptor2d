@@ -19,7 +19,8 @@
     "bench:session": "node bench/runtime/run-session.mjs",
     "bench:survivor": "node bench/runtime/run-survivor.mjs",
     "test:contracts": "node --test examples/arcade/test/*.test.js",
-    "test:replay": "node packages/wasm/replay-cli.mjs packages/wasm/fixtures/*.json"
+    "test:replay": "node packages/wasm/replay-cli.mjs packages/wasm/fixtures/*.json",
+    "pack:check": "npm pack --dry-run"
   },
   "devDependencies": {
     "vite": "8.4.6"
