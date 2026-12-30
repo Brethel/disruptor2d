@@ -11,7 +11,7 @@
     "build": "vite --config examples/arcade/vite.config.js build",
     "build:core": "cd core && export PATH=\"$HOME/.blood/bin:$PATH\" && blood build d2d.core.root --target wasm32-unknown-unknown --emit cdylib -o disruptor2d_core.wasm",
     "demo": "vite --config examples/arcade/vite.config.js",
-    "test": "node --test examples/arcade/test/*.test.js core/test-core.mjs packages/wasm/parity.test.mjs",
+    "test": "node --test examples/arcade/test/*.test.js core/test-core.mjs packages/wasm/*.test.mjs",
     "test:core": "node --test core/test-core.mjs",
     "test:wasm": "node --test packages/wasm/parity.test.mjs",
     "bench:sim": "node bench/runtime/run.mjs",
@@ -22,5 +22,35 @@
   },
   "devDependencies": {
     "vite": "8.4.6"
-  }
+  },
+  "description": "Blood/WASM 2D simulation core (AABB) with a small JS API",
+  "license": "MIT",
+  "sideEffects": false,
+  "files": [
+    "packages/wasm/",
+    "core/disruptor2d_core.wasm",
+    "core/main.blood",
+    "core/package.blood",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./packages/wasm/index.d.ts",
+      "default": "./packages/wasm/index.js"
+    }
+  },
+  "types": "./packages/wasm/index.d.ts",
+  "main": "./packages/wasm/index.js",
+  "module": "./packages/wasm/index.js",
+  "keywords": [
+    "blood",
+    "wasm",
+    "webassembly",
+    "game",
+    "physics",
+    "aabb",
+    "deterministic",
+    "simulation"
+  ]
 }

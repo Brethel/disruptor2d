@@ -32,7 +32,7 @@ Disruptor2D is exploring a small, measurable 2D physics subsystem for web games:
 
 Caveats: one machine/run, sim-only (no rendering), O(n²) AABB overlap, JS↔WASM call overhead included, small-N workloads can favor JS, and Phaser browser numbers are a separate non-apples-to-apples timing reference. Not a production performance claim.
 
-## Run the guinea-pig demo
+## Quickstart (current spike API)
 
 Requirements: Node.js 20.19+ (or 22.12+) and npm.
 
@@ -42,18 +42,60 @@ npm test
 npm run demo
 ```
 
-Open the local URL printed by Vite. Use arrow keys/WASD or drag in the arena. The mock host controls intentionally simulate lifecycle/audio signals only; they are not the YouTube SDK.
+Open the URL printed by Vite. Default demo: `Swarm Protocol` (Canvas/DOM, Blood/WASM). Add `?backend=js` for the JS baseline. Mock host controls are local only (no YouTube SDK/network).
 
-- Default: Canvas/DOM + Blood/WASM (`/`).
-- JS baseline reference: add `?backend=js`.
+Use the Blood/WASM backend (default) or JS baseline (`?backend=js`) behind the same API:
+
+```js
+import { createWasmWorld } from 'disruptor2d';
+// local dev: import { createWasmWorld } from './packages/wasm/index.js';
+
+const world = await createWasmWorld({ capacity: 512, fixedDt: 1 / 60 });
+
+const player = world.addBody({ x: 100, y: 100, width: 24, height: 24, type: 'dynamic' });
+const coin   = world.addBody({ x: 180, y: 100, width: 16, height: 16, type: 'static' });
+
+world.onOverlap((a, b) => {
+  if ((a === player && b === coin) || (b === player && a === coin)) {
+    world.removeBody(coin); // collect
+  }
+});
+
+world.setVelocity(player, 120, 0); // px/sec
+world.step(1);                     // one fixed 1/60 step
+const pos = world.readPosition(player); // { x, y }
+```
+
+**Current limits (important):** AABB overlap only (no collision response/solids), no rotation, no gravity engine, no queries/raycast. Overlap callback fires for active pairs where at least one body is dynamic; removed slots are reused. `maxOverlapPairs` is exposed in `world.capabilities()`.
+
+## Recipes (what works with current API)
+
+### 1) Top-down collect / dodge
+- Player = dynamic body; coins/hazards = static or dynamic bodies.
+- Move by `setVelocity()` from input each frame; call `step()` in a fixed-step accumulator.
+- On overlap: remove coin, increment score, or reduce HP and remove hazard.
+- Used by: `examples/arcade/src/game-session.js` (Courier Chaos logic).
+
+### 2) Auto-shooter / survivor
+- Player dynamic body + enemy dynamic bodies + bullet dynamic bodies.
+- Each step: steer enemies toward player (`readPosition` + `setVelocity`), spawn bullets toward nearest enemy, decrement bullet TTL.
+- On overlap: bullet+enemy => damage/remove enemy; enemy+player => damage player.
+- Reuse bodies by removing bullets/enemies; keep counts under capacity.
+- Used by: `examples/arcade/src/survivor-session.js` (`Swarm Protocol`).
+
+### 3) Simple arena mover / bumper (no physics response)
+- Dynamic player + dynamic/static obstacles.
+- Use overlap as trigger only (damage zone, pickup, goal, boundary sensor) — not as solid collision.
+- For “solid” feel today: clamp position after `step()` or avoid overlap by game logic. True collision response/slide is **not supported yet**.
 
 Useful commands:
 
 ```sh
 npm test          # JS + Blood core + WASM parity + session tests
-npm run build     # dist/arcade (includes both demo pages)
+npm run build     # dist/arcade
 npm run bench:sim # JS vs Blood/WASM sim benchmark
 npm run bench:session # scripted game-session parity/timing
+npm run bench:survivor # scripted survivor parity/timing
 npm run bench:browser # browser JS vs Blood/WASM bench (open shown URL)
 ```
 

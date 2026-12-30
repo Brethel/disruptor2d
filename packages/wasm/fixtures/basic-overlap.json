@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "config": { "fixedDt": 0.016666666666666666, "capacity": 16 },
+  "bodies": [
+    { "x": 0, "y": 0, "vx": 60, "vy": 0, "width": 10, "height": 10, "type": "dynamic" },
+    { "x": 10, "y": 0, "vx": 0, "vy": 0, "width": 10, "height": 10, "type": "static" }
+  ],
+  "commands": [
+    { "step": 1 }
+  ],
+  "expected": {
+    "steps": 1,
+    "overlaps": 1,
+    "positions": [
+      { "x": 1, "y": 0 },
+      { "x": 10, "y": 0 }
+    ]
+  }
+}
