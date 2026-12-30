@@ -135,6 +135,24 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
     capabilities() {
       return { ...manifest, limits: { ...manifest.limits, maxBodies: capacity, maxOverlapPairs: maxPairs } };
     },
+    reset() {
+      f64(e,x).fill(0); f64(e,y).fill(0); f64(e,vx).fill(0); f64(e,vy).fill(0); f64(e,hw).fill(0); f64(e,hh).fill(0); u8(e,active).fill(0); u8(e,dynamic).fill(0); u8(e,solid).fill(0);
+      allocated = 0; activeCount = 0; overlapListener = null; freeSlots.length = 0;
+    },
+    inspectBody(handle) {
+      const slot = slotFor(handle);
+      return {
+        handle,
+        x: e.d2d_read_x(x.ptr, x.len, slot),
+        y: e.d2d_read_y(y.ptr, y.len, slot),
+        vx: f64(e, vx)[slot],
+        vy: f64(e, vy)[slot],
+        width: f64(e, hw)[slot] * 2,
+        height: f64(e, hh)[slot] * 2,
+        type: e.d2d_is_dynamic(dynamic.ptr, dynamic.len, slot) === 1 ? 'dynamic' : 'static',
+        solid: u8(e, solid)[slot] === 1,
+      };
+    },
     destroy() {
       if (this._destroyed) return;
       this._destroyed = true;

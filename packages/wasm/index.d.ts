@@ -28,17 +28,29 @@ export interface Capabilities {
   limits: { maxBodies: number; maxStepsPerCall: number; maxOverlapPairs: number };
 }
 
+export interface BodyInfo extends Vec2 {
+  handle: number;
+  vx: number;
+  vy: number;
+  width: number;
+  height: number;
+  type: BodyType;
+  solid: boolean;
+}
+
 export interface World {
   fixedDt: number;
   activeBodyCount: number;
-  addBody(def: BodyDef): number;
+  addBody(def: BodyDef & { solid?: boolean }): number;
   removeBody(handle: number): void;
   setVelocity(handle: number, vx: number, vy: number): void;
   setPosition(handle: number, x: number, y: number): void;
   readPosition(handle: number, out?: Vec2): Vec2;
+  inspectBody(handle: number): BodyInfo;
   onOverlap(listener: (a: number, b: number) => void): void;
   step(steps?: number): void;
   capabilities(): Capabilities;
+  reset(): void;
   destroy(): void;
 }
 

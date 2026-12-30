@@ -185,12 +185,15 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
       }
     },
 
-    capabilities() {
-      return manifest;
+    capabilities() { return manifest; },
+    get activeBodyCount() { return activeCount; },
+    reset() {
+      x.fill(0); y.fill(0); vx.fill(0); vy.fill(0); halfWidth.fill(0); halfHeight.fill(0); active.fill(0); dynamic.fill(0); solid.fill(0); generation.fill(0);
+      allocated = 0; activeCount = 0; overlapListener = null; freeSlots.length = 0;
     },
-
-    get activeBodyCount() {
-      return activeCount;
+    inspectBody(handle) {
+      const slot = slotFor(handle);
+      return { handle, x: x[slot], y: y[slot], vx: vx[slot], vy: vy[slot], width: halfWidth[slot]*2, height: halfHeight[slot]*2, type: dynamic[slot]===1?'dynamic':'static', solid: solid[slot]===1 };
     },
   };
 
