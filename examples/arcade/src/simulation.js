@@ -66,29 +66,53 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
     return slot;
   }
 
-  function resolveSolids() {
+  const CELL = 64;
+  const grid = new Map();
+  function gridKey(cx, cy) { return ((cx & 0xffff) << 16) | (cy & 0xffff); }
+  function visitPairs(fn) {
+    grid.clear();
     for (let i = 0; i < allocated; i++) {
-      if (!active[i] || !solid[i]) continue;
-      for (let j = i + 1; j < allocated; j++) {
-        if (!active[j] || !solid[j] || (!dynamic[i] && !dynamic[j])) continue;
-        const dx = x[i] - x[j]; const adx = Math.abs(dx);
-        const dy = y[i] - y[j]; const ady = Math.abs(dy);
-        const ox = (halfWidth[i] + halfWidth[j]) - adx;
-        const oy = (halfHeight[i] + halfHeight[j]) - ady;
-        if (ox <= 0 || oy <= 0) continue;
-        if (ox < oy) {
-          const sx = dx < 0 ? -1 : 1;
-          if (dynamic[i] && !dynamic[j]) { x[i] += sx * ox; vx[i] = 0; }
-          else if (!dynamic[i] && dynamic[j]) { x[j] -= sx * ox; vx[j] = 0; }
-          else { const h = ox * 0.5; x[i] += sx * h; x[j] -= sx * h; vx[i] = 0; vx[j] = 0; }
-        } else {
-          const sy = dy < 0 ? -1 : 1;
-          if (dynamic[i] && !dynamic[j]) { y[i] += sy * oy; vy[i] = 0; }
-          else if (!dynamic[i] && dynamic[j]) { y[j] -= sy * oy; vy[j] = 0; }
-          else { const h = oy * 0.5; y[i] += sy * h; y[j] -= sy * h; vy[i] = 0; vy[j] = 0; }
+      if (!active[i]) continue;
+      const minCx = Math.floor((x[i] - halfWidth[i]) / CELL);
+      const maxCx = Math.floor((x[i] + halfWidth[i]) / CELL);
+      const minCy = Math.floor((y[i] - halfHeight[i]) / CELL);
+      const maxCy = Math.floor((y[i] + halfHeight[i]) / CELL);
+      for (let cx = minCx; cx <= maxCx; cx++) {
+        for (let cy = minCy; cy <= maxCy; cy++) {
+          const k = gridKey(cx, cy);
+          const list = grid.get(k);
+          if (list) {
+            for (let l = 0; l < list.length; l++) fn(i, list[l]);
+            list.push(i);
+          } else {
+            grid.set(k, [i]);
+          }
         }
       }
     }
+  }
+
+  function resolveSolids() {
+    visitPairs((i, j) => {
+      const a = i < j ? i : j; const b = i < j ? j : i;
+      if (!active[a] || !active[b] || !solid[a] || !solid[b] || (!dynamic[a] && !dynamic[b])) return;
+      const dx = x[a] - x[b]; const adx = Math.abs(dx);
+      const dy = y[a] - y[b]; const ady = Math.abs(dy);
+      const ox = (halfWidth[a] + halfWidth[b]) - adx;
+      const oy = (halfHeight[a] + halfHeight[b]) - ady;
+      if (ox <= 0 || oy <= 0) return;
+      if (ox < oy) {
+        const sx = dx < 0 ? -1 : 1;
+        if (dynamic[a] && !dynamic[b]) { x[a] += sx * ox; vx[a] = 0; }
+        else if (!dynamic[a] && dynamic[b]) { x[b] -= sx * ox; vx[b] = 0; }
+        else { const h2 = ox * 0.5; x[a] += sx * h2; x[b] -= sx * h2; vx[a] = 0; vx[b] = 0; }
+      } else {
+        const sy = dy < 0 ? -1 : 1;
+        if (dynamic[a] && !dynamic[b]) { y[a] += sy * oy; vy[a] = 0; }
+        else if (!dynamic[a] && dynamic[b]) { y[b] -= sy * oy; vy[b] = 0; }
+        else { const h2 = oy * 0.5; y[a] += sy * h2; y[b] -= sy * h2; vy[a] = 0; vy[b] = 0; }
+      }
+    });
   }
 
   const world = {
@@ -173,15 +197,17 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
         }
         resolveSolids();
         if (!overlapListener) continue;
-        for (let i = 0; i < allocated; i++) {
-          if (!active[i]) continue;
-          for (let j = i + 1; j < allocated; j++) {
-            if (!active[j] || (!dynamic[i] && !dynamic[j])) continue;
-            if (Math.abs(x[i] - x[j]) < halfWidth[i] + halfWidth[j] && Math.abs(y[i] - y[j]) < halfHeight[i] + halfHeight[j]) {
-              overlapListener(makeHandle(i), makeHandle(j));
-            }
+        const seen = new Set();
+        visitPairs((i, j) => {
+          const a = i < j ? i : j; const b = i < j ? j : i;
+          const key = a * 65536 + b;
+          if (seen.has(key)) return;
+          if (!active[a] || !active[b] || (!dynamic[a] && !dynamic[b])) return;
+          if (Math.abs(x[a] - x[b]) < halfWidth[a] + halfWidth[b] && Math.abs(y[a] - y[b]) < halfHeight[a] + halfHeight[b]) {
+            seen.add(key);
+            overlapListener(makeHandle(a), makeHandle(b));
           }
-        }
+        });
       }
     },
 
