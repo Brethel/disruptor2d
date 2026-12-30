@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "config": {
+    "fixedDt": 0.016666666666666666,
+    "capacity": 64
+  },
+  "bodies": [
+    {
+      "x": 480,
+      "y": 270,
+      "width": 24,
+      "height": 24,
+      "type": "dynamic"
+    },
+    {
+      "x": 520,
+      "y": 270,
+      "vx": -60,
+      "vy": 0,
+      "width": 22,
+      "height": 22,
+      "type": "dynamic"
+    },
+    {
+      "x": 480,
+      "y": 270,
+      "vx": 520,
+      "vy": 0,
+      "width": 8,
+      "height": 8,
+      "type": "dynamic"
+    }
+  ],
+  "commands": [
+    {
+      "step": 10
+    }
+  ],
+  "expected": {
+    "steps": 10,
+    "overlaps": 4,
+    "checksum": 2366.666667,
+    "positions": [
+      {
+        "x": 480,
+        "y": 270
+      },
+      {
+        "x": 510,
+        "y": 270
+      },
+      {
+        "x": 566.6666666666665,
+        "y": 270
+      }
+    ]
+  }
+}
