@@ -34,7 +34,7 @@ addBody({
 ## Handles and lifecycle
 
 - Handles are opaque positive integers returned by `addBody`.
-- Removed handles are invalid. MVP behavior: **removed slots are not reused**.
+- Removed handles are invalid. **Removed slots are reused** for new bodies (updated during survivor churn fix; avoids capacity exhaustion). Careful handle-reuse policy (generation counters) remains a future hardening item.
 - Invalid/stale/non-integer handle => `D2D_INVALID_HANDLE`.
 
 ## Overlap semantics

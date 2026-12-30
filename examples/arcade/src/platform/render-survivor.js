@@ -34,7 +34,7 @@ export function createSurvivorRenderer(canvas) {
     ctx.fillStyle = '#f5f7fa';
     ctx.font = '15px system-ui, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`HP ${s.hp}   KILLS ${s.kills}   SCORE ${s.score}   BEST ${s.bestScore}   ${s.audioEnabled ? 'audio on' : 'muted'}`, 20, 28);
+    ctx.fillText(`HP ${s.hp}   KILLS ${s.kills}   SCORE ${s.score}   BEST ${s.bestScore}   BODIES ${1 + s.enemies.length + s.bullets.length}   ${s.audioEnabled ? 'audio on' : 'muted'}`, 20, 28);
 
     ctx.textAlign = 'center';
     ctx.font = '14px system-ui, sans-serif';
