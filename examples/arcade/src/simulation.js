@@ -43,6 +43,7 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
   const halfHeight = new Float64Array(capacity);
   const active = new Uint8Array(capacity);
   const dynamic = new Uint8Array(capacity);
+  const solid = new Uint8Array(capacity);
   const generation = new Uint16Array(capacity);
   let allocated = 0;
   let activeCount = 0;
@@ -65,11 +66,36 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
     return slot;
   }
 
+  function resolveSolids() {
+    for (let i = 0; i < allocated; i++) {
+      if (!active[i] || !solid[i]) continue;
+      for (let j = i + 1; j < allocated; j++) {
+        if (!active[j] || !solid[j] || (!dynamic[i] && !dynamic[j])) continue;
+        const dx = x[i] - x[j]; const adx = Math.abs(dx);
+        const dy = y[i] - y[j]; const ady = Math.abs(dy);
+        const ox = (halfWidth[i] + halfWidth[j]) - adx;
+        const oy = (halfHeight[i] + halfHeight[j]) - ady;
+        if (ox <= 0 || oy <= 0) continue;
+        if (ox < oy) {
+          const sx = dx < 0 ? -1 : 1;
+          if (dynamic[i] && !dynamic[j]) { x[i] += sx * ox; vx[i] = 0; }
+          else if (!dynamic[i] && dynamic[j]) { x[j] -= sx * ox; vx[j] = 0; }
+          else { const h = ox * 0.5; x[i] += sx * h; x[j] -= sx * h; vx[i] = 0; vx[j] = 0; }
+        } else {
+          const sy = dy < 0 ? -1 : 1;
+          if (dynamic[i] && !dynamic[j]) { y[i] += sy * oy; vy[i] = 0; }
+          else if (!dynamic[i] && dynamic[j]) { y[j] -= sy * oy; vy[j] = 0; }
+          else { const h = oy * 0.5; y[i] += sy * h; y[j] -= sy * h; vy[i] = 0; vy[j] = 0; }
+        }
+      }
+    }
+  }
+
   const world = {
     fixedDt,
 
     addBody(definition) {
-      const { x: px, y: py, vx: speedX = 0, vy: speedY = 0, width, height, type = 'dynamic' } = definition ?? {};
+      const { x: px, y: py, vx: speedX = 0, vy: speedY = 0, width, height, type = 'dynamic', solid: isSolid = false } = definition ?? {};
       finite(px, 'x');
       finite(py, 'y');
       finite(speedX, 'vx');
@@ -91,6 +117,7 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
       halfHeight[slot] = height / 2;
       active[slot] = 1;
       dynamic[slot] = type === 'dynamic' ? 1 : 0;
+      solid[slot] = isSolid ? 1 : 0;
       activeCount++;
       return makeHandle(slot);
     },
@@ -144,6 +171,7 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
             y[i] += vy[i] * fixedDt;
           }
         }
+        resolveSolids();
         if (!overlapListener) continue;
         for (let i = 0; i < allocated; i++) {
           if (!active[i]) continue;

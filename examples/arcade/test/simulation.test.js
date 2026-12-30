@@ -37,3 +37,15 @@ test('same initial conditions produce identical positions', () => {
   }
   assert.deepEqual(replay(), replay());
 });
+
+for (const [name, factory] of [['js', createWorld], ['wasm', (cfg) => import('../../../packages/wasm/simulation-wasm.js').then(m => m.createWasmWorld(cfg))]]) {
+  test(`solid bodies resolve dynamic-vs-static overlap (${name})`, async () => {
+    const world = await factory({ fixedDt: 1 / 60 });
+    const floor = world.addBody({ x: 0, y: 20, width: 100, height: 20, type: 'static', solid: true });
+    const box = world.addBody({ x: 0, y: 16, vy: 120, width: 10, height: 10, type: 'dynamic', solid: true });
+    for (let i = 0; i < 10; i++) world.step(1);
+    const pos = world.readPosition(box);
+    assert.ok(pos.y <= 5.001); // floor top=10, box half=5 => y<=5
+    assert.equal(world.readPosition(floor).y, 20);
+  });
+}
