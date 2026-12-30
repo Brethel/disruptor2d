@@ -17,6 +17,7 @@
     "bench:sim": "node bench/runtime/run.mjs",
     "bench:browser": "vite --config bench/runtime/vite.config.js",
     "bench:session": "node bench/runtime/run-session.mjs",
+    "bench:survivor": "node bench/runtime/run-survivor.mjs",
     "test:contracts": "node --test examples/arcade/test/*.test.js"
   },
   "devDependencies": {

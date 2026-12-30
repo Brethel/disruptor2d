@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "date": "2026-12-30T13:30:29.952Z",
+    "node": "v26.15.1",
+    "platform": "darwin 27.2.0 arm64",
+    "cpu": "Apple M4",
+    "commit": "6359d3b"
+  },
+  "scenario": "Swarm Protocol scripted 60s",
+  "results": [
+    {
+      "name": "js",
+      "backend": "js-baseline",
+      "frames": 3600,
+      "score": 740,
+      "kills": 74,
+      "hp": 0,
+      "finished": true,
+      "enemies": 15,
+      "bullets": 0,
+      "avgMsPerFrame": 0.001804,
+      "medianMsPerFrame": 0.001,
+      "p95MsPerFrame": 0.002791
+    },
+    {
+      "name": "wasm",
+      "backend": "blood-wasm",
+      "frames": 3600,
+      "score": 740,
+      "kills": 74,
+      "hp": 0,
+      "finished": true,
+      "enemies": 15,
+      "bullets": 0,
+      "avgMsPerFrame": 0.001767,
+      "medianMsPerFrame": 0.001541,
+      "p95MsPerFrame": 0.003083
+    }
+  ]
+}
