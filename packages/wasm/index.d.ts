@@ -39,6 +39,7 @@ export interface World {
   onOverlap(listener: (a: number, b: number) => void): void;
   step(steps?: number): void;
   capabilities(): Capabilities;
+  destroy(): void;
 }
 
 export declare class DisruptorDiagnostic extends Error {
