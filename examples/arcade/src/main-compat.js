@@ -4,6 +4,7 @@ import { DisruptorGame, Scene } from '../../../packages/phaser-compat/index.js';
 class S extends Scene {
   create() {
     this.score = 0;
+    this.scoreText = this.add.text(10, 20, 'score 0', { color: '#ffffff', font: '16px system-ui' });
     this.player = this.add.rectangle(60, 160, 24, 24, 0x7cf2c8);
     this.wall = this.add.rectangle(240, 160, 20, 200, 0x888888);
     this.coin = this.add.rectangle(360, 160, 12, 12, 0xffcc00);
@@ -16,6 +17,7 @@ class S extends Scene {
     this.player.body.setCollideWorldBounds();
     this.physics.add.overlap(this.player, this.coin, () => {
       this.score++;
+      this.scoreText.setText(`score ${this.score}`);
       this.coin.x = 60 + (this.score * 53) % 360;
       this.physics.world.setPosition(this.coin.body.handle, this.coin.x, this.coin.y);
     });
@@ -37,9 +39,10 @@ await game._ready;
 function draw() {
   ctx.clearRect(0,0,480,320); ctx.fillStyle='#11161d'; ctx.fillRect(0,0,480,320);
   for (const o of scene.add.objects) {
+    if (!o.visible) continue;
     if (o.type==='rectangle'){ ctx.fillStyle = '#'+o.color.toString(16).padStart(6,'0'); ctx.fillRect(o.x-o.width/2,o.y-o.height/2,o.width,o.height); }
+    if (o.type==='text'){ ctx.fillStyle=o.style?.color||'#fff'; ctx.font=o.style?.font||'16px system-ui'; ctx.fillText(o.text, o.x, o.y); }
   }
-  ctx.fillStyle='#fff'; ctx.font='16px system-ui'; ctx.fillText(`score ${scene.score}  (arrows to move)`, 10, 20);
   requestAnimationFrame(async ()=>{ await game.step(1/60); draw(); });
 }
 draw();
