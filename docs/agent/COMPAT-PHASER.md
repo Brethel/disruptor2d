@@ -30,6 +30,10 @@ class S extends Scene {
 }
 ```
 
+## Demo
+
+- `examples/arcade/compat.html` (browser, Phaser-shaped scene over Blood/WASM)
+
 ## Not yet
 
 Assets/sprites/animations, camera follow, full Arcade body API, Matter, scene manager, sound loader, plugins.
