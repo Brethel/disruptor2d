@@ -22,15 +22,14 @@ Disruptor2D is exploring a small, measurable 2D physics subsystem for web games:
 
 ## Preliminary benchmark (local, sim-only)
 
-`npm run bench:sim` (Node, same seed/workload, identical checksum/overlaps):
+`npm run bench:sim` (Node, same seed/workload, identical checksum/overlaps, grid broadphase):
 
 | Bodies | Steps | JS median | Blood/WASM median | Ratio |
 |---:|---:|---:|---:|---:|
-| 120 | 3000 | 0.01125 ms/step | 0.00829 ms/step | 1.36x |
-| 1,200 | 500 | 1.2765 ms/step | 0.8700 ms/step | 1.47x |
-| 12,000 | 20 | 146.32 ms/step | 100.65 ms/step | 1.46x |
+| 120 | 3000 | 0.02458 ms/step | 0.00279 ms/step | 8.81x |
+| 1,200 | 500 | 0.8830 ms/step | 0.2045 ms/step | 4.32x |
 
-Caveats: one machine/run, sim-only (no rendering), O(n²) AABB overlap, JS↔WASM call overhead included, small-N workloads can favor JS, and Phaser browser numbers are a separate non-apples-to-apples timing reference. Not a production performance claim.
+Caveats: one Apple M4 run, sim-only (no rendering), uniform-grid AABB broadphase (center-cell + 3x3), JS↔WASM call overhead included, not a production performance claim. Reproduce with `npm run bench:sim`.
 
 ## Quickstart (current spike API)
 
