@@ -22,7 +22,7 @@ class ArcadePhysics {
   }
   add = {
     existing: (obj, isStatic = false) => {
-      const handle = this.world.addBody({ x: obj.x, y: obj.y, width: obj.width ?? 32, height: obj.height ?? 32, type: isStatic ? 'static' : 'dynamic' });
+      const handle = this.world.addBody({ x: obj.x, y: obj.y, width: obj.width ?? 32, height: obj.height ?? 32, type: isStatic ? 'static' : 'dynamic', solid: !!obj._solid });
       obj.body = new ArcadeBody(this.world, handle);
       return obj;
     },
@@ -32,7 +32,11 @@ class ArcadePhysics {
         if ((h1===ha&&h2===hb)||(h1===hb&&h2===ha)) cb?.(a,b);
       });
     },
-    collider: (a, b, cb) => this.add.overlap(a, b, cb),
+    collider: (a, b, cb) => {
+      if (a.body) { /* already exists */ }
+      a._solid = true; b._solid = true;
+      this.add.overlap(a, b, cb);
+    },
   };
 }
 
@@ -50,11 +54,15 @@ class GameObjectFactory {
 
 class InputPlugin {
   constructor(target = globalThis) {
-    this.keys = new Set(); this.pointer = { x:0,y:0,isDown:false };
+    this.keys = new Set(); this.pointer = { x:0,y:0,isDown:false, worldX:0, worldY:0 };
     this._down = (e) => this.keys.add(e.key?.toLowerCase());
     this._up = (e) => this.keys.delete(e.key?.toLowerCase());
+    this._pdown = (e) => { this.pointer.isDown=true; this.pointer.x=e.clientX??0; this.pointer.y=e.clientY??0; this.pointer.worldX=this.pointer.x; this.pointer.worldY=this.pointer.y; };
+    this._pup = () => { this.pointer.isDown=false; };
     target.addEventListener?.('keydown', this._down);
     target.addEventListener?.('keyup', this._up);
+    target.addEventListener?.('pointerdown', this._pdown);
+    target.addEventListener?.('pointerup', this._pup);
   }
   keyboard = { createCursorKeys: () => {
     const self=this; return {
