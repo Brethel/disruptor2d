@@ -4,7 +4,11 @@ class ArcadeBody {
   constructor(world, handle) {
     this.world = world;
     this.handle = handle;
-    this.velocity = { x: 0, y: 0 };
+    const self=this;
+    this.velocity = { _x:0,_y:0,
+      get x(){return this._x;}, set x(v){this._x=v; self.world.setVelocity(self.handle,this._x,this._y);},
+      get y(){return this._y;}, set y(v){this._y=v; self.world.setVelocity(self.handle,this._x,this._y);},
+    };
   }
   setVelocity(x, y = x) {
     this.velocity.x = x; this.velocity.y = y;
