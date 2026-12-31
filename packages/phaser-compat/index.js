@@ -89,14 +89,21 @@ class InputPlugin {
     target.addEventListener?.('pointerdown', this._pdown);
     target.addEventListener?.('pointerup', this._pup);
   }
-  keyboard = { createCursorKeys: () => {
-    const self=this; return {
-      get left(){ return { isDown: self.keys.has('arrowleft') }; },
-      get right(){ return { isDown: self.keys.has('arrowright') }; },
-      get up(){ return { isDown: self.keys.has('arrowup') }; },
-      get down(){ return { isDown: self.keys.has('arrowdown') }; },
-    };
-  } };
+  keyboard = {
+    createCursorKeys: () => {
+      const self=this; return {
+        get left(){ return { isDown: self.keys.has('arrowleft') }; },
+        get right(){ return { isDown: self.keys.has('arrowright') }; },
+        get up(){ return { isDown: self.keys.has('arrowup') }; },
+        get down(){ return { isDown: self.keys.has('arrowdown') }; },
+      };
+    },
+    addKeys: (keys) => {
+      const self=this; const out={};
+      for (const [name,key] of Object.entries(keys)) out[name]={ get isDown(){ return self.keys.has(String(key).toLowerCase()); } };
+      return out;
+    }
+  };
 }
 
 class CameraStub { constructor(){ this.scrollX=0; this.scrollY=0; this.zoom=1; } startFollow(){} setBounds(){} }
