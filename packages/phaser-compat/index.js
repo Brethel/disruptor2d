@@ -18,8 +18,9 @@ class ArcadeBody {
 }
 
 class ArcadePhysics {
-  constructor(world, width, height, gravity={x:0,y:0}) {
+  constructor(world, width, height, gravity={x:0,y:0}, scene=null) {
     this.world = world;
+    this.scene = scene;
     this.width = width;
     this.height = height;
     this.gravity = gravity;
@@ -27,6 +28,7 @@ class ArcadePhysics {
   }
   setBounds(x,y,width,height){ this.bounds={x,y,width,height}; this.width=width; this.height=height; }
   add = {
+    staticGroup: () => this.scene.add.staticGroup(),
     existing: (obj, isStatic = false) => {
       const handle = this.world.addBody({ x: obj.x, y: obj.y, width: obj.width ?? 32, height: obj.height ?? 32, type: isStatic ? 'static' : 'dynamic', solid: !!obj._solid });
       obj.body = new ArcadeBody(this.world, handle);
@@ -52,8 +54,9 @@ class ArcadePhysics {
 }
 
 class Group {
-  constructor() { this.children = []; }
+  constructor(scene=null, isStatic=false) { this.scene=scene; this.children=[]; this.isStatic=isStatic; }
   add(obj) { this.children.push(obj); return obj; }
+  create(x,y,w,h,color=0xffffff){ const o=this.scene.add.rectangle(x,y,w,h,color); this.scene.physics.add.existing(o, this.isStatic); this.add(o); return o; }
   getChildren() { return this.children; }
 }
 class GameObjectFactory {
@@ -115,7 +118,8 @@ export class DisruptorGame {
   async _init() {
     const world = await createWasmWorld({ capacity: 512, fixedDt: 1/60 });
     const g = this.config.physics?.arcade?.gravity ?? {x:0,y:0};
-    this.scene.physics = new ArcadePhysics(world, this.config.width ?? 800, this.config.height ?? 600, g);
+    this.scene.physics = new ArcadePhysics(world, this.config.width ?? 800, this.config.height ?? 600, g, this.scene);
+
     this.world = world;
     await this.scene.create?.();
     this._running = true;

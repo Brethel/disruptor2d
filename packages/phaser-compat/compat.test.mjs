@@ -57,3 +57,18 @@ test('compat: group overlap', async () => {
   for (let i=0;i<10;i++) await g.step(1/60);
   assert.ok(g.scene.hit > 0);
 });
+
+test('compat: staticGroup create', async () => {
+  class S extends Scene {
+    create() {
+      this.walls = this.add.staticGroup();
+      this.walls.create(10,10,10,10,0xfff);
+      this.player = this.add.rectangle(0,10,10,10);
+      this.physics.add.existing(this.player); this.player.body.setVelocity(60,0);
+      this.hit=0; this.physics.add.overlap(this.player,this.walls,()=>this.hit++);
+    }
+  }
+  const g = new DisruptorGame({ width: 100, height: 100, scene: S });
+  for (let i=0;i<10;i++) await g.step(1/60);
+  assert.ok(g.scene.hit > 0);
+});
