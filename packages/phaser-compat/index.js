@@ -143,7 +143,6 @@ export class DisruptorGame {
     // apply gravity
     const g=this.scene.physics.gravity;
     if (g.x || g.y) {
-      const pos={x:0,y:0};
       for (const obj of this.scene.add.objects) {
         if (obj.body && !obj.body._immovable) {
           const info=this.world.inspectBody(obj.body.handle);
@@ -167,4 +166,5 @@ export class DisruptorGame {
       }
     }
   }
+  destroy(){ this._running=false; this.world.destroy?.(); }
 }
