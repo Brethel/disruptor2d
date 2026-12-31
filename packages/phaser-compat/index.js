@@ -13,6 +13,8 @@ class ArcadeBody {
   }
   setCollideWorldBounds() { this._collideWorldBounds = true; return this; }
   setImmovable(v=true) { this._immovable = v; return this; }
+  setBounce() { return this; } // TODO: bounce physics
+  setCircle() { return this; } // TODO: circle bodies
 }
 
 class ArcadePhysics {
@@ -21,7 +23,9 @@ class ArcadePhysics {
     this.width = width;
     this.height = height;
     this.gravity = gravity;
+    this.bounds = { x:0,y:0,width,height };
   }
+  setBounds(x,y,width,height){ this.bounds={x,y,width,height}; this.width=width; this.height=height; }
   add = {
     existing: (obj, isStatic = false) => {
       const handle = this.world.addBody({ x: obj.x, y: obj.y, width: obj.width ?? 32, height: obj.height ?? 32, type: isStatic ? 'static' : 'dynamic', solid: !!obj._solid });
