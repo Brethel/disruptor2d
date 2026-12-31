@@ -1,28 +1,25 @@
 # Benchmarks
 
-Canonical benchmark reference. **No benchmark results yet** (pre-G2).
+## Current (preliminary, local)
 
-## Runtime benchmark (G2)
+`npm run bench:sim` — JS baseline vs Blood/WASM, same workload, identical checksum/overlaps (grid broadphase).
 
-Primary proposed continuation target (predeclared representative workload, supported equivalent behavior):
-- >= 2x faster median simulation time than Phaser's supported equivalent.
-- Optimized JS baseline must also be reported (not hidden).
-- A win over Phaser does **not** establish a win over optimized JS.
+| Bodies | Steps | JS median | Blood/WASM median | Ratio |
+|---:|---:|---:|---:|---:|
+| 120 | 3000 | 0.02458 ms/step | 0.00279 ms/step | 8.81x |
+| 1,200 | 500 | 0.8830 ms/step | 0.2045 ms/step | 4.32x |
 
-Required reporting:
-- workload definition (fixtures, body counts, seed, warmup, iterations)
-- median / p95 / min-max / stddev
-- JS baseline, Phaser path, Disruptor2D path
-- hardware/OS/browser/runtime versions, commit hash, raw data
-- correctness check (same workload passes) and memory notes
+Artifacts: `bench/runtime/results/` (JSON with metadata). Scripts: `bench:sim`, `bench:session`, `bench:survivor`, `bench:browser`.
 
-Raw results: `bench/runtime/` (to be created by T05/T07).
+Caveats: one machine/run, sim-only, AABB grid broadphase, not a production claim.
 
-## Token-to-Playable (G2-TTP)
+## G2 target (still to do properly)
 
-See `docs/AGENTS.md` §7.2 for the full preregistered protocol. No TTP runs executed.
-- Dry-run command (planned): `npm run bench:ttp -- --plan=bench/token-to-playable/plan.json --dry-run`
-- Live runs require explicit maintainer authorization and a separate execution flag.
-- No live model calls in ordinary CI.
+- Freeze workload/hardware/commit.
+- Compare against Phaser-supported equivalent behavior (replacement goal) and optimized JS baseline.
+- Report median/p95/min/max, checksum correctness, memory, bundle/wasm size.
+- Separate sim time from render/frame time.
 
-Raw results: `bench/token-to-playable/`.
+## TTP
+
+Dry-run only (`bench/token-to-playable/`). No live model runs.

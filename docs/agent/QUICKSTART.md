@@ -1,14 +1,35 @@
 # Agent Quickstart (consumer)
 
-> **Status: placeholder (pre-G0-AX / pre-G1).** This will become the discoverable, compact consumer entry point once the public API and contracts exist.
+> **Status: draft (working spike).** For the current real API, see `API-REFERENCE.md`.
 
-## What this will provide
+## Install (local dev)
 
-- Install/import path for the pinned `Disruptor2D` consumer package
-- Minimal "create world, add bodies, step, read positions/events" example
-- Capability/diagnostic schema locations (`docs/agent/contracts/`)
-- Headless/replay usage for deterministic verification
+```sh
+npm ci
+npm test
+```
 
-## Current state
+## Minimal sim
 
-No consumer package is published yet. See `docs/status.md` and `docs/AGENTS.md` §3.1/§7.2 for the planned contract.
+```js
+import { createWasmWorld } from 'disruptor2d';
+
+const world = await createWasmWorld({ capacity: 512, fixedDt: 1 / 60 });
+const player = world.addBody({ x: 100, y: 100, width: 24, height: 24, type: 'dynamic' });
+const wall = world.addBody({ x: 160, y: 100, width: 20, height: 100, type: 'static', solid: true });
+
+world.setVelocity(player, 120, 0);
+world.step(1);
+console.log(world.readPosition(player));
+```
+
+## Verify
+
+```sh
+npm test
+npm run bench:sim
+```
+
+## Next (replacement path)
+
+Primary target is a Phaser-shaped compat API over this core (ADR-0001). Use `API-REFERENCE.md` for the current low-level sim contract.

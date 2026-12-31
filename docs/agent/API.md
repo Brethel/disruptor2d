@@ -1,14 +1,19 @@
-# Agent-facing API (consumer)
+# Agent-facing API
 
-> **Status: placeholder (pre-T02 freeze).** The stable JS/TS API will be documented here once frozen.
+> **Status: draft (working spike).** Current low-level API: `API-REFERENCE.md`.
 
-## Planned guarantees
+## Direction
 
-- Stable, typed JS/TS API; explicit units/defaults/unsupported cases.
-- Structured diagnostics with stable codes (`D2D_*`), contextual fields, actionable next steps.
-- Versioned capability manifest and diagnostic schema.
-- Deterministic seeded replay for supported scope.
+Primary product direction is **agent-first PhaserJS replacement** (ADR-0001). The current `createWasmWorld()` API is the sim substrate; a Phaser-shaped compat layer will be built over it.
 
-## API (TBD)
+## Current guarantees
 
-Defined at T02/G1. Do not depend on any symbol until this document and the contracts are frozen.
+- Typed JS API, structured `D2D_*` diagnostics.
+- Deterministic same-build replay (`runReplay`/fixtures).
+- AABB sim: dynamic/static, solids, layer/mask, overlap, queryPoint/AABB/raycast, reset/inspect/destroy.
+
+## Not guaranteed yet
+
+- Full Phaser API compatibility.
+- Cross-platform bit-exact determinism.
+- Stable published package versioning.

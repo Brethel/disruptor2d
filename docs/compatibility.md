@@ -1,26 +1,13 @@
-# Compatibility contract
+# Compatibility (draft)
 
-Canonical compatibility reference. **No compatibility contract is frozen yet** (pre-T02).
+## Supported now (slice)
+- 2D AABB bodies (dynamic/static), fixed-step.
+- Overlap callbacks, minimal solid separation, layer/mask filtering.
+- queryPoint/queryAABB/raycast, reset/inspectBody/destroy.
+- Deterministic same-build replay fixtures.
 
-## Status
-
-- T02 defines the minimal ABI/platform/backend/consumer contracts, device/workload contract, and compatibility fixtures.
-- G1 requires all declared MVP compatibility fixtures to pass.
-
-## MVP scope (target)
-
-Supported (must be explicit and tested when implemented):
-- Fixed-step 2D simulation
-- Body creation/destruction/handles
-- AABB / overlap checks and simple resolution
-- Events/queries needed by the demo
-- Deterministic seeded replay for supported scope
-
-Unsupported (must be listed, not hidden):
-- Broad Phaser physics parity
-- Complex joints/constraints/CCD beyond declared scope
-- Any browser/platform capability not evidenced
-
-## Fixtures
-
-TBD at T02. Fixtures will live alongside core/bindings tests and be referenced here.
+## Not supported / not guaranteed
+- Full Phaser API compatibility (goal, not delivered).
+- Rotation, manifold/impulse physics, circles/polygons, joints, CCD.
+- Cross-platform bit-exact determinism.
+- YouTube Playables certification/approval.
