@@ -24,6 +24,7 @@ class S extends Scene {
     this.cursors = this.input.keyboard.createCursorKeys();
   }
   update() {
+    if (this.input.keys.has('r')) { this.score=0; this.scoreText.setText('score 0'); this.physics.world.setPosition(this.player.body.handle,60,160); this.physics.world.setPosition(this.coin.body.handle,360,160); this.coin.x=360; this.coin.y=160; this.player.body.setVelocity(0,0); this.input.keys.delete('r'); }
     const s = 160;
     const vx = (this.cursors.right.isDown ? s : 0) - (this.cursors.left.isDown ? s : 0);
     const vy = (this.cursors.down.isDown ? s : 0) - (this.cursors.up.isDown ? s : 0);
