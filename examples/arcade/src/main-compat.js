@@ -9,20 +9,32 @@ class S extends Scene {
     this.physics.add.existing(this.player);
     this.player._solid = true; this.physics.world.setSolid(this.player.body.handle, true);
     this.player.body.setCollideWorldBounds();
-    this.enemies = [];
-    this.bullets = [];
+    this.enemies = this.add.group();
+    this.bullets = this.add.group();
     this.cursors = this.input.keyboard.createCursorKeys();
     this.keys = this.input.keyboard.addKeys({ W:'w',A:'a',S:'s',D:'d' });
+    this.physics.add.overlap(this.bullets, this.enemies, (b,e) => {
+      if (b.dead || e.dead) return;
+      b.dead=true; e.dead=true; this.score+=10;
+      b.visible=false; e.visible=false;
+      this.physics.world.removeBody(b.body.handle); this.physics.world.removeBody(e.body.handle);
+      this.scoreText.setText(`hp ${this.hp} score ${this.score}`);
+    });
+    this.physics.add.overlap(this.player, this.enemies, (_p,e) => {
+      if (e.dead) return;
+      e.dead=true; this.hp--; e.visible=false; this.physics.world.removeBody(e.body.handle);
+      this.scoreText.setText(`hp ${this.hp} score ${this.score}`);
+    });
   }
   spawnEnemy() {
     const x = Math.random()<0.5 ? -10 : 490; const y = Math.random()*320;
-    const e = this.add.rectangle(x,y,18,18,0xff6b6b); this.physics.add.existing(e); this.enemies.push(e);
+    const e = this.add.rectangle(x,y,18,18,0xff6b6b); this.physics.add.existing(e); this.enemies.add(e);
   }
   fire() {
-    const e = this.enemies[0]; if (!e) return;
-    const dx=e.x-this.player.x, dy=e.y-this.player.y, len=Math.hypot(dx,dy)||1;
+    const target = this.enemies.getChildren().find(e=>!e.dead); if (!target) return;
+    const dx=target.x-this.player.x, dy=target.y-this.player.y, len=Math.hypot(dx,dy)||1;
     const b = this.add.rectangle(this.player.x,this.player.y,6,6,0xffe08a); this.physics.add.existing(b);
-    b.body.setVelocity(dx/len*320, dy/len*320); b.ttl=1.2; this.bullets.push(b);
+    b.body.setVelocity(dx/len*320, dy/len*320); b.ttl=1.2; this.bullets.add(b);
   }
   update(t, dtMs) {
     const dt=dtMs/1000;
@@ -32,17 +44,10 @@ class S extends Scene {
     this.player.body.setVelocity(vx,vy);
     this.spawnCd-=dt; if(this.spawnCd<=0){ this.spawnEnemy(); this.spawnCd=0.6; }
     this.fireCd-=dt; if(this.fireCd<=0){ this.fire(); this.fireCd=0.2; }
-    for (const e of this.enemies) { const dx=this.player.x-e.x, dy=this.player.y-e.y, l=Math.hypot(dx,dy)||1; e.body.setVelocity(dx/l*70,dy/l*70); }
-    for (const b of this.bullets) { b.ttl-=dt; }
-    this.bullets = this.bullets.filter(b=>b.ttl>0);
-    // simple overlap checks
-    for (const b of [...this.bullets]) for (const e of [...this.enemies]) {
-      if (Math.abs(b.x-e.x)<12 && Math.abs(b.y-e.y)<12) { b.ttl=0; e.dead=true; this.score+=10; this.physics.world.removeBody(e.body.handle); this.physics.world.removeBody(b.body.handle); e.visible=false; b.visible=false; }
-    }
-    this.enemies = this.enemies.filter(e=>!e.dead);
-    for (const e of this.enemies) if (Math.abs(e.x-this.player.x)<18 && Math.abs(e.y-this.player.y)<18) { e.dead=true; this.hp--; this.physics.world.removeBody(e.body.handle); e.visible=false; }
-    this.enemies = this.enemies.filter(e=>!e.dead);
-    this.scoreText.setText(`hp ${this.hp} score ${this.score}`);
+    for (const e of this.enemies.getChildren()) { if(e.dead) continue; const dx=this.player.x-e.x, dy=this.player.y-e.y, l=Math.hypot(dx,dy)||1; e.body.setVelocity(dx/l*70,dy/l*70); }
+    for (const b of this.bullets.getChildren()) { b.ttl-=dt; if(b.ttl<=0 && !b.dead){ b.dead=true; b.visible=false; try{ this.physics.world.removeBody(b.body.handle);}catch{} } }
+    this.bullets.children = this.bullets.children.filter(b=>!b.dead);
+    this.enemies.children = this.enemies.children.filter(e=>!e.dead);
   }
 }
 
