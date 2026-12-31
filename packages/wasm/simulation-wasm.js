@@ -63,6 +63,10 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
   const maxPairs = Math.min(MAX_OVERLAP_PAIRS, Math.max(1024, capacity * capacity));
   const outA = buf(alloc(e, maxPairs * 4, 4), maxPairs, maxPairs * 4);
   const outB = buf(alloc(e, maxPairs * 4, 4), maxPairs, maxPairs * 4);
+  const cellCount = Math.max(1024, capacity * 4);
+  const cellSize = 64;
+  const gridHead = buf(alloc(e, cellCount * 4, 4), cellCount, cellCount * 4);
+  const gridNext = buf(alloc(e, capacity * 4, 4), capacity, capacity * 4);
   f64(e,x).fill(0); f64(e,y).fill(0); f64(e,vx).fill(0); f64(e,vy).fill(0); f64(e,hw).fill(0); f64(e,hh).fill(0); u8(e,active).fill(0); u8(e,dynamic).fill(0); u8(e,solid).fill(0);
 
   const generation = new Uint16Array(capacity);
@@ -123,7 +127,7 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
         e.d2d_step(x.ptr,x.len,y.ptr,y.len,vx.ptr,vx.len,vy.ptr,vy.len,active.ptr,active.len,dynamic.ptr,dynamic.len,count,fixedDt,1);
         e.d2d_resolve_solids(x.ptr,x.len,y.ptr,y.len,vx.ptr,vx.len,vy.ptr,vy.len,hw.ptr,hw.len,hh.ptr,hh.len,active.ptr,active.len,dynamic.ptr,dynamic.len,solid.ptr,solid.len,count);
         if (overlapListener) {
-          const n = e.d2d_detect_overlaps(x.ptr,x.len,y.ptr,y.len,hw.ptr,hw.len,hh.ptr,hh.len,active.ptr,active.len,dynamic.ptr,dynamic.len,count,outA.ptr,outA.len,outB.ptr,outB.len,outA.len);
+          const n = e.d2d_detect_overlaps(x.ptr,x.len,y.ptr,y.len,hw.ptr,hw.len,hh.ptr,hh.len,active.ptr,active.len,dynamic.ptr,dynamic.len,count,outA.ptr,outA.len,outB.ptr,outB.len,outA.len,gridHead.ptr,gridHead.len,gridNext.ptr,gridNext.len,cellCount,cellSize);
           if (n > outA.len) {
             throw new DisruptorDiagnostic('D2D_CAPACITY_EXCEEDED', 'Overlap pair buffer overflow.', 'Increase maxOverlapPairs or reduce body density.', { overlapPairs: n, maxOverlapPairs: outA.len });
           }
@@ -156,7 +160,7 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
     destroy() {
       if (this._destroyed) return;
       this._destroyed = true;
-      for (const b of [x, y, vx, vy, hw, hh, active, dynamic, solid, outA, outB]) e.blood_free(b.ptr, b.bytes);
+      for (const b of [x, y, vx, vy, hw, hh, active, dynamic, solid, outA, outB, gridHead, gridNext]) e.blood_free(b.ptr, b.bytes);
     },
     get activeBodyCount() { return activeCount; },
   };
