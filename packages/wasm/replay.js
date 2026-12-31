@@ -35,14 +35,16 @@ export async function runReplay(fixture) {
   const positions = handles.map((h) => {
     try { return world.readPosition(h); } catch { return null; }
   });
+  const normalizedEvents = events.map(({ type, a, b, step: s }) => ({ type, a, b, step: s }))
+    .sort((e1, e2) => e1.step - e2.step || e1.a - e2.a || e1.b - e2.b);
   const result = {
     version: 1,
     steps: step,
     bodies: count,
     checksum: checksumWorld(world, count),
-    overlaps: events.filter(e => e.type === 'overlap').length,
+    overlaps: normalizedEvents.filter(e => e.type === 'overlap').length,
     positions,
-    events: events.map(({ type, a, b, step: s }) => ({ type, a, b, step: s })),
+    events: normalizedEvents,
   };
   return result;
 }
