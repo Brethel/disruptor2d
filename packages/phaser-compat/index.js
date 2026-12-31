@@ -11,6 +11,8 @@ class ArcadeBody {
     this.world.setVelocity(this.handle, x, y);
     return this;
   }
+  setVelocityX(x){ return this.setVelocity(x, this.velocity.y); }
+  setVelocityY(y){ return this.setVelocity(this.velocity.x, y); }
   setCollideWorldBounds() { this._collideWorldBounds = true; return this; }
   setImmovable(v=true) { this._immovable = v; return this; }
   setBounce() { return this; } // TODO: bounce physics
