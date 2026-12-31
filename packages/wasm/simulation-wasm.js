@@ -161,6 +161,7 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
         mask: u32(e, mask)[slot] >>> 0,
       };
     },
+    setSolid(handle, value = true) { const slot = slotFor(handle); u8(e, solid)[slot] = value ? 1 : 0; },
     queryPoint(px, py) {
       finite(px, 'x'); finite(py, 'y');
       const out = [];

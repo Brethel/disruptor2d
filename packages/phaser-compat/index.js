@@ -33,8 +33,9 @@ class ArcadePhysics {
       });
     },
     collider: (a, b, cb) => {
-      if (a.body) { /* already exists */ }
       a._solid = true; b._solid = true;
+      if (a.body) this.world.setSolid(a.body.handle, true);
+      if (b.body) this.world.setSolid(b.body.handle, true);
       this.add.overlap(a, b, cb);
     },
   };
