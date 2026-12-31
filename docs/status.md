@@ -33,12 +33,12 @@ Last updated: 2026-12-31
 ## Known decisions / blockers
 
 - Maintainer confirmed: Disruptor2D name, MIT, TTP dry-run only, no YouTube access now.
-- Direction drift to resolve: original AGENTS targeted Phaser adapter; code is now standalone sim+web shell (Phaser demo removed).
+- Direction (ADR-0001): agent-first PhaserJS replacement, replacement-first dual-track (compat API primary, standalone/headless secondary).
 - No publishing/spend/portal actions without maintainer approval.
 
 ## Next actions
 
-1. Close contract/doc drift (T02/API reference/status) to match actual API.
-2. Add G1 fixtures for solids/layers/query/raycast/reset/handle reuse.
-3. Produce versioned bench artifact + command output format.
-4. Decide product direction (standalone core vs Phaser adapter) and update AGENTS/status accordingly.
+1. **Arcade Micro-Compat v0 (primary):** define compat matrix + implement `Game/Scene` shell, minimal GameObjects, arcade body/overlap/collider wrapper, keyboard/pointer input.
+2. Add G1 browser-parity smoke + full contract fixture coverage (incl. grid/solids/layers/query/raycast).
+3. Produce versioned G2 bench artifacts (Disruptor2D vs Phaser equivalent) with size/perf.
+4. Keep YouTube Playables constraints in contracts; real SDK evidence when access exists.
