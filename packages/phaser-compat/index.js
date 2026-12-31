@@ -61,6 +61,7 @@ class GameObjectFactory {
     this.objects.push(obj); return obj;
   }
   group() { return new Group(); }
+  staticGroup() { const g = new Group(); g._static=true; return g; }
 }
 
 class InputPlugin {
