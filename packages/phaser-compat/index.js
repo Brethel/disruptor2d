@@ -110,7 +110,7 @@ class CameraStub { constructor(){ this.scrollX=0; this.scrollY=0; this.zoom=1; }
 class TimePlugin { constructor(){ this.now=0; this._events=[]; } delayedCall(ms, cb){ this._events.push({at:this.now+ms,cb}); return {remove:()=>{}}; } _tick(dtMs){ this.now+=dtMs; const due=this._events.filter(e=>e.at<=this.now); this._events=this._events.filter(e=>e.at>this.now); for(const e of due) e.cb(); } }
 class EventEmitter { constructor(){ this._m=new Map(); } on(k,cb){ (this._m.get(k)||this._m.set(k,[]).get(k)).push(cb); } emit(k,...a){ for(const cb of (this._m.get(k)||[])) cb(...a); } }
 export class Scene {
-  constructor(key) { this.key = key; this.cameras = { main: new CameraStub() }; this.time = new TimePlugin(); this.events = new EventEmitter(); }
+  constructor(key) { this.key = key; this.cameras = { main: new CameraStub() }; this.time = new TimePlugin(); this.events = new EventEmitter(); this.scale={width:0,height:0}; this.sys={game:null,settings:{key}}; }
 }
 
 export class DisruptorGame {
@@ -130,6 +130,8 @@ export class DisruptorGame {
     this.scene.physics = new ArcadePhysics(world, this.config.width ?? 800, this.config.height ?? 600, g, this.scene);
 
     this.world = world;
+    this.scene.scale.width=this.config.width ?? 800; this.scene.scale.height=this.config.height ?? 600;
+    this.scene.sys.game=this;
     await this.scene.create?.();
     this._running = true;
   }
