@@ -157,6 +157,16 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
         solid: u8(e, solid)[slot] === 1,
       };
     },
+    queryPoint(px, py) {
+      finite(px, 'x'); finite(py, 'y');
+      const out = [];
+      const xs = f64(e, x), ys = f64(e, y), hws = f64(e, hw), hhs = f64(e, hh), act = u8(e, active);
+      for (let i = 0; i < allocated; i++) {
+        if (act[i] !== 1) continue;
+        if (Math.abs(px - xs[i]) <= hws[i] && Math.abs(py - ys[i]) <= hhs[i]) out.push(makeHandle(i));
+      }
+      return out;
+    },
     destroy() {
       if (this._destroyed) return;
       this._destroyed = true;

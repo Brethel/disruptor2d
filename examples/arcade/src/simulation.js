@@ -216,6 +216,15 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
       const slot = slotFor(handle);
       return { handle, x: x[slot], y: y[slot], vx: vx[slot], vy: vy[slot], width: halfWidth[slot]*2, height: halfHeight[slot]*2, type: dynamic[slot]===1?'dynamic':'static', solid: solid[slot]===1 };
     },
+    queryPoint(px, py) {
+      finite(px, 'x'); finite(py, 'y');
+      const out = [];
+      for (let i = 0; i < allocated; i++) {
+        if (!active[i]) continue;
+        if (Math.abs(px - x[i]) <= halfWidth[i] && Math.abs(py - y[i]) <= halfHeight[i]) out.push(makeHandle(i));
+      }
+      return out;
+    },
   };
 
   return world;
