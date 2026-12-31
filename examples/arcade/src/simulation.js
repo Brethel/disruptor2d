@@ -44,6 +44,8 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
   const active = new Uint8Array(capacity);
   const dynamic = new Uint8Array(capacity);
   const solid = new Uint8Array(capacity);
+  const layer = new Uint32Array(capacity);
+  const mask = new Uint32Array(capacity);
   const generation = new Uint16Array(capacity);
   let allocated = 0;
   let activeCount = 0;
@@ -91,6 +93,7 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
     visitPairs((i, j) => {
       const a = i < j ? i : j; const b = i < j ? j : i;
       if (!active[a] || !active[b] || !solid[a] || !solid[b] || (!dynamic[a] && !dynamic[b])) return;
+      if ((layer[a] & mask[b]) === 0 || (layer[b] & mask[a]) === 0) return;
       const dx = x[a] - x[b]; const adx = Math.abs(dx);
       const dy = y[a] - y[b]; const ady = Math.abs(dy);
       const ox = (halfWidth[a] + halfWidth[b]) - adx;
@@ -114,7 +117,7 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
     fixedDt,
 
     addBody(definition) {
-      const { x: px, y: py, vx: speedX = 0, vy: speedY = 0, width, height, type = 'dynamic', solid: isSolid = false } = definition ?? {};
+      const { x: px, y: py, vx: speedX = 0, vy: speedY = 0, width, height, type = 'dynamic', solid: isSolid = false, layer: layerBits = 1, mask: maskBits = 0xffffffff } = definition ?? {};
       finite(px, 'x');
       finite(py, 'y');
       finite(speedX, 'vx');
@@ -137,6 +140,8 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
       active[slot] = 1;
       dynamic[slot] = type === 'dynamic' ? 1 : 0;
       solid[slot] = isSolid ? 1 : 0;
+      layer[slot] = layerBits >>> 0;
+      mask[slot] = maskBits >>> 0;
       activeCount++;
       return makeHandle(slot);
     },
@@ -198,6 +203,7 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
           const key = a * 65536 + b;
           if (seen.has(key)) return;
           if (!active[a] || !active[b] || (!dynamic[a] && !dynamic[b])) return;
+          if ((layer[a] & mask[b]) === 0 || (layer[b] & mask[a]) === 0) return;
           if (Math.abs(x[a] - x[b]) < halfWidth[a] + halfWidth[b] && Math.abs(y[a] - y[b]) < halfHeight[a] + halfHeight[b]) {
             seen.add(key);
             overlapListener(makeHandle(a), makeHandle(b));
@@ -209,12 +215,12 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
     capabilities() { return manifest; },
     get activeBodyCount() { return activeCount; },
     reset() {
-      x.fill(0); y.fill(0); vx.fill(0); vy.fill(0); halfWidth.fill(0); halfHeight.fill(0); active.fill(0); dynamic.fill(0); solid.fill(0); generation.fill(0);
+      x.fill(0); y.fill(0); vx.fill(0); vy.fill(0); halfWidth.fill(0); halfHeight.fill(0); active.fill(0); dynamic.fill(0); solid.fill(0); layer.fill(0); mask.fill(0); generation.fill(0);
       allocated = 0; activeCount = 0; overlapListener = null; freeSlots.length = 0;
     },
     inspectBody(handle) {
       const slot = slotFor(handle);
-      return { handle, x: x[slot], y: y[slot], vx: vx[slot], vy: vy[slot], width: halfWidth[slot]*2, height: halfHeight[slot]*2, type: dynamic[slot]===1?'dynamic':'static', solid: solid[slot]===1 };
+      return { handle, x: x[slot], y: y[slot], vx: vx[slot], vy: vy[slot], width: halfWidth[slot]*2, height: halfHeight[slot]*2, type: dynamic[slot]===1?'dynamic':'static', solid: solid[slot]===1, layer: layer[slot]>>>0, mask: mask[slot]>>>0 };
     },
     queryPoint(px, py) {
       finite(px, 'x'); finite(py, 'y');

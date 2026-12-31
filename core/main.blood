@@ -36,7 +36,7 @@ fn cell_key(cx: i32, cy: i32, cell_count: u32) -> u64 {
 
 /// Detect AABB overlaps using uniform grid (center cell + 3x3 neighbors).
 @export("d2d_detect_overlaps")
-pub fn detect_overlaps(x: [f64], y: [f64], hw: [f64], hh: [f64], active: [u8], dynamic: [u8], count: u32, mut out_a: [u32], mut out_b: [u32], out_cap: u32, mut head: [i32], mut cell_next: [i32], cell_count: u32, cell_size: f64) -> u32 {
+pub fn detect_overlaps(x: [f64], y: [f64], hw: [f64], hh: [f64], active: [u8], dynamic: [u8], layer: [u32], mask: [u32], count: u32, mut out_a: [u32], mut out_b: [u32], out_cap: u32, mut head: [i32], mut cell_next: [i32], cell_count: u32, cell_size: f64) -> u32 {
     let n = count.to_u64()
     let cap = out_cap.to_u64()
     loop (c: u64 = 0) { if c >= cell_count.to_u64() { break } else { head[c] = -1; continue(c + 1) } }
@@ -57,7 +57,7 @@ pub fn detect_overlaps(x: [f64], y: [f64], hw: [f64], hh: [f64], active: [u8], d
                                 let f3 = loop (j: i32 = head[k], fj: u64 = fcy) {
                                     if j < 0 { break fj } else {
                                         let ju = j.to_i64().to_u64()
-                                        let fj2 = if active[ju] != 1 || (dynamic[i] != 1 && dynamic[ju] != 1) {
+                                        let fj2 = if active[ju] != 1 || (dynamic[i] != 1 && dynamic[ju] != 1) || ((layer[i] & mask[ju]) == 0) || ((layer[ju] & mask[i]) == 0) {
                                             fj
                                         } else {
                                             let cxj = (x[ju] / cell_size).floor().to_i32()
@@ -104,7 +104,7 @@ pub fn root() -> u32 { 1 }
 
 /// Write a body slot into wasm-owned arrays. Returns 0.
 @export("d2d_write_body")
-pub fn write_body(mut x: [f64], mut y: [f64], mut vx: [f64], mut vy: [f64], mut hw: [f64], mut hh: [f64], mut active: [u8], mut dynamic: [u8], mut solid: [u8], slot: u32, px: f64, py: f64, svx: f64, svy: f64, w: f64, h: f64, is_dynamic: u8, is_solid: u8) -> u32 {
+pub fn write_body(mut x: [f64], mut y: [f64], mut vx: [f64], mut vy: [f64], mut hw: [f64], mut hh: [f64], mut active: [u8], mut dynamic: [u8], mut solid: [u8], mut layer: [u32], mut mask: [u32], slot: u32, px: f64, py: f64, svx: f64, svy: f64, w: f64, h: f64, is_dynamic: u8, is_solid: u8, layer_bits: u32, mask_bits: u32) -> u32 {
     let i = slot.to_u64()
     x[i] = px
     y[i] = py
@@ -115,6 +115,8 @@ pub fn write_body(mut x: [f64], mut y: [f64], mut vx: [f64], mut vy: [f64], mut 
     active[i] = 1
     dynamic[i] = is_dynamic
     solid[i] = is_solid
+    layer[i] = layer_bits
+    mask[i] = mask_bits
     0
 }
 
@@ -155,7 +157,7 @@ pub fn is_dynamic(dynamic: [u8], slot: u32) -> u32 { if dynamic[slot.to_u64()] =
 /// Resolve AABB overlaps for solid bodies. Dynamic-vs-static: push dynamic out and zero axis velocity.
 /// Dynamic-vs-dynamic: split separation equally and zero axis velocity for both.
 @export("d2d_resolve_solids")
-pub fn resolve_solids(mut x: [f64], mut y: [f64], mut vx: [f64], mut vy: [f64], hw: [f64], hh: [f64], active: [u8], dynamic: [u8], solid: [u8], count: u32) -> u32 {
+pub fn resolve_solids(mut x: [f64], mut y: [f64], mut vx: [f64], mut vy: [f64], hw: [f64], hh: [f64], active: [u8], dynamic: [u8], solid: [u8], layer: [u32], mask: [u32], count: u32) -> u32 {
     let n = count.to_u64()
     loop (i: u64 = 0) {
         if i >= n {
@@ -166,7 +168,7 @@ pub fn resolve_solids(mut x: [f64], mut y: [f64], mut vx: [f64], mut vy: [f64], 
                     if j >= n {
                         break
                     } else {
-                        if active[j] == 1 && solid[j] == 1 && (dynamic[i] == 1 || dynamic[j] == 1) {
+                        if active[j] == 1 && solid[j] == 1 && (dynamic[i] == 1 || dynamic[j] == 1) && ((layer[i] & mask[j]) != 0) && ((layer[j] & mask[i]) != 0) {
                             let dx = x[i] - x[j]
                             let adx = if dx < 0.0 { 0.0 - dx } else { dx }
                             let dy = y[i] - y[j]

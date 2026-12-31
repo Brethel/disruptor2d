@@ -60,6 +60,8 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
   const active = buf(alloc(e, capacity, 1), capacity, capacity);
   const dynamic = buf(alloc(e, capacity, 1), capacity, capacity);
   const solid = buf(alloc(e, capacity, 1), capacity, capacity);
+  const layer = buf(alloc(e, capacity * 4, 4), capacity, capacity * 4);
+  const mask = buf(alloc(e, capacity * 4, 4), capacity, capacity * 4);
   const maxPairs = Math.min(MAX_OVERLAP_PAIRS, Math.max(1024, capacity * capacity));
   const outA = buf(alloc(e, maxPairs * 4, 4), maxPairs, maxPairs * 4);
   const outB = buf(alloc(e, maxPairs * 4, 4), maxPairs, maxPairs * 4);
@@ -67,7 +69,7 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
   const cellSize = 64;
   const gridHead = buf(alloc(e, cellCount * 4, 4), cellCount, cellCount * 4);
   const gridNext = buf(alloc(e, capacity * 4, 4), capacity, capacity * 4);
-  f64(e,x).fill(0); f64(e,y).fill(0); f64(e,vx).fill(0); f64(e,vy).fill(0); f64(e,hw).fill(0); f64(e,hh).fill(0); u8(e,active).fill(0); u8(e,dynamic).fill(0); u8(e,solid).fill(0);
+  f64(e,x).fill(0); f64(e,y).fill(0); f64(e,vx).fill(0); f64(e,vy).fill(0); f64(e,hw).fill(0); f64(e,hh).fill(0); u8(e,active).fill(0); u8(e,dynamic).fill(0); u8(e,solid).fill(0); u32(e,layer).fill(0); u32(e,mask).fill(0); u32(e,layer).fill(0); u32(e,mask).fill(0);
 
   const generation = new Uint16Array(capacity);
   let allocated = 0;
@@ -94,13 +96,13 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
   return {
     fixedDt,
     addBody(definition) {
-      const { x: px, y: py, vx: speedX = 0, vy: speedY = 0, width, height, type = 'dynamic', solid: isSolid = false } = definition ?? {};
+      const { x: px, y: py, vx: speedX = 0, vy: speedY = 0, width, height, type = 'dynamic', solid: isSolid = false, layer: layerBits = 1, mask: maskBits = 0xffffffff } = definition ?? {};
       finite(px, 'x'); finite(py, 'y'); finite(speedX, 'vx'); finite(speedY, 'vy'); finite(width, 'width'); finite(height, 'height');
       if (width <= 0 || height <= 0) throw badConfig('width and height must be positive full AABB dimensions.', { width, height });
       if (type !== 'dynamic' && type !== 'static') throw badConfig('type must be "dynamic" or "static".', { type });
       const slot = freeSlots.length > 0 ? freeSlots.pop() : allocated++;
       if (slot >= capacity) throw new DisruptorDiagnostic('D2D_CAPACITY_EXCEEDED', 'World body capacity is exhausted.', 'Create a world with a larger capacity or remove unused bodies.', { capacity });
-      e.d2d_write_body(x.ptr,x.len,y.ptr,y.len,vx.ptr,vx.len,vy.ptr,vy.len,hw.ptr,hw.len,hh.ptr,hh.len,active.ptr,active.len,dynamic.ptr,dynamic.len,solid.ptr,solid.len,slot,px,py,speedX,speedY,width,height,type === 'dynamic' ? 1 : 0, isSolid ? 1 : 0);
+      e.d2d_write_body(x.ptr,x.len,y.ptr,y.len,vx.ptr,vx.len,vy.ptr,vy.len,hw.ptr,hw.len,hh.ptr,hh.len,active.ptr,active.len,dynamic.ptr,dynamic.len,solid.ptr,solid.len,layer.ptr,layer.len,mask.ptr,mask.len,slot,px,py,speedX,speedY,width,height,type === 'dynamic' ? 1 : 0, isSolid ? 1 : 0, layerBits >>> 0, maskBits >>> 0);
       activeCount++;
       return makeHandle(slot);
     },
@@ -125,9 +127,9 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
       const count = allocated;
       for (let s = 0; s < steps; s++) {
         e.d2d_step(x.ptr,x.len,y.ptr,y.len,vx.ptr,vx.len,vy.ptr,vy.len,active.ptr,active.len,dynamic.ptr,dynamic.len,count,fixedDt,1);
-        e.d2d_resolve_solids(x.ptr,x.len,y.ptr,y.len,vx.ptr,vx.len,vy.ptr,vy.len,hw.ptr,hw.len,hh.ptr,hh.len,active.ptr,active.len,dynamic.ptr,dynamic.len,solid.ptr,solid.len,count);
+        e.d2d_resolve_solids(x.ptr,x.len,y.ptr,y.len,vx.ptr,vx.len,vy.ptr,vy.len,hw.ptr,hw.len,hh.ptr,hh.len,active.ptr,active.len,dynamic.ptr,dynamic.len,solid.ptr,solid.len,layer.ptr,layer.len,mask.ptr,mask.len,count);
         if (overlapListener) {
-          const n = e.d2d_detect_overlaps(x.ptr,x.len,y.ptr,y.len,hw.ptr,hw.len,hh.ptr,hh.len,active.ptr,active.len,dynamic.ptr,dynamic.len,count,outA.ptr,outA.len,outB.ptr,outB.len,outA.len,gridHead.ptr,gridHead.len,gridNext.ptr,gridNext.len,cellCount,cellSize);
+          const n = e.d2d_detect_overlaps(x.ptr,x.len,y.ptr,y.len,hw.ptr,hw.len,hh.ptr,hh.len,active.ptr,active.len,dynamic.ptr,dynamic.len,layer.ptr,layer.len,mask.ptr,mask.len,count,outA.ptr,outA.len,outB.ptr,outB.len,outA.len,gridHead.ptr,gridHead.len,gridNext.ptr,gridNext.len,cellCount,cellSize);
           if (n > outA.len) {
             throw new DisruptorDiagnostic('D2D_CAPACITY_EXCEEDED', 'Overlap pair buffer overflow.', 'Increase maxOverlapPairs or reduce body density.', { overlapPairs: n, maxOverlapPairs: outA.len });
           }
@@ -140,7 +142,7 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
       return { ...manifest, limits: { ...manifest.limits, maxBodies: capacity, maxOverlapPairs: maxPairs } };
     },
     reset() {
-      f64(e,x).fill(0); f64(e,y).fill(0); f64(e,vx).fill(0); f64(e,vy).fill(0); f64(e,hw).fill(0); f64(e,hh).fill(0); u8(e,active).fill(0); u8(e,dynamic).fill(0); u8(e,solid).fill(0);
+      f64(e,x).fill(0); f64(e,y).fill(0); f64(e,vx).fill(0); f64(e,vy).fill(0); f64(e,hw).fill(0); f64(e,hh).fill(0); u8(e,active).fill(0); u8(e,dynamic).fill(0); u8(e,solid).fill(0); u32(e,layer).fill(0); u32(e,mask).fill(0); u32(e,layer).fill(0); u32(e,mask).fill(0);
       allocated = 0; activeCount = 0; overlapListener = null; freeSlots.length = 0;
     },
     inspectBody(handle) {
@@ -155,6 +157,8 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
         height: f64(e, hh)[slot] * 2,
         type: e.d2d_is_dynamic(dynamic.ptr, dynamic.len, slot) === 1 ? 'dynamic' : 'static',
         solid: u8(e, solid)[slot] === 1,
+        layer: u32(e, layer)[slot] >>> 0,
+        mask: u32(e, mask)[slot] >>> 0,
       };
     },
     queryPoint(px, py) {
@@ -170,7 +174,7 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
     destroy() {
       if (this._destroyed) return;
       this._destroyed = true;
-      for (const b of [x, y, vx, vy, hw, hh, active, dynamic, solid, outA, outB, gridHead, gridNext]) e.blood_free(b.ptr, b.bytes);
+      for (const b of [x, y, vx, vy, hw, hh, active, dynamic, solid, layer, mask, outA, outB, gridHead, gridNext]) e.blood_free(b.ptr, b.bytes);
     },
     get activeBodyCount() { return activeCount; },
   };

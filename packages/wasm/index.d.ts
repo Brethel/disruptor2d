@@ -13,6 +13,9 @@ export interface BodyDef {
   width: number;
   height: number;
   type?: BodyType;
+  solid?: boolean;
+  layer?: number;
+  mask?: number;
 }
 
 export interface Vec2 {
@@ -36,6 +39,8 @@ export interface BodyInfo extends Vec2 {
   height: number;
   type: BodyType;
   solid: boolean;
+  layer: number;
+  mask: number;
 }
 
 export interface World {
