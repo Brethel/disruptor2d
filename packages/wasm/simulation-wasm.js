@@ -171,6 +171,32 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
       }
       return out;
     },
+    queryAABB(minX, minY, maxX, maxY) {
+      finite(minX,'minX'); finite(minY,'minY'); finite(maxX,'maxX'); finite(maxY,'maxY');
+      const out = [];
+      const xs=f64(e,x), ys=f64(e,y), hws=f64(e,hw), hhs=f64(e,hh), act=u8(e,active);
+      for (let i=0;i<allocated;i++) {
+        if (act[i]!==1) continue;
+        if (xs[i]-hws[i] <= maxX && xs[i]+hws[i] >= minX && ys[i]-hhs[i] <= maxY && ys[i]+hhs[i] >= minY) out.push(makeHandle(i));
+      }
+      return out;
+    },
+    raycast(ox, oy, dx, dy, maxDist = Infinity) {
+      finite(ox,'ox'); finite(oy,'oy'); finite(dx,'dx'); finite(dy,'dy'); finite(maxDist,'maxDist');
+      let best=null;
+      const xs=f64(e,x), ys=f64(e,y), hws=f64(e,hw), hhs=f64(e,hh), act=u8(e,active);
+      for (let i=0;i<allocated;i++) {
+        if (act[i]!==1) continue;
+        const minX=xs[i]-hws[i], maxX=xs[i]+hws[i], minY=ys[i]-hhs[i], maxY=ys[i]+hhs[i];
+        let tmin=-Infinity, tmax=Infinity;
+        if (dx!==0){ const t1=(minX-ox)/dx, t2=(maxX-ox)/dx; tmin=Math.max(tmin,Math.min(t1,t2)); tmax=Math.min(tmax,Math.max(t1,t2)); }
+        else if (ox < minX || ox > maxX) continue;
+        if (dy!==0){ const t1=(minY-oy)/dy, t2=(maxY-oy)/dy; tmin=Math.max(tmin,Math.min(t1,t2)); tmax=Math.min(tmax,Math.max(t1,t2)); }
+        else if (oy < minY || oy > maxY) continue;
+        if (tmax>=tmin && tmin>=0 && tmin<=maxDist) { if (!best || tmin < best.t) best={ handle: makeHandle(i), t:tmin, x:ox+dx*tmin, y:oy+dy*tmin }; }
+      }
+      return best;
+    },
     destroy() {
       if (this._destroyed) return;
       this._destroyed = true;

@@ -231,6 +231,32 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
       }
       return out;
     },
+    queryAABB(minX, minY, maxX, maxY) {
+      finite(minX,'minX'); finite(minY,'minY'); finite(maxX,'maxX'); finite(maxY,'maxY');
+      const out = [];
+      for (let i = 0; i < allocated; i++) {
+        if (!active[i]) continue;
+        if (x[i] - halfWidth[i] <= maxX && x[i] + halfWidth[i] >= minX && y[i] - halfHeight[i] <= maxY && y[i] + halfHeight[i] >= minY) out.push(makeHandle(i));
+      }
+      return out;
+    },
+    raycast(ox, oy, dx, dy, maxDist = Infinity) {
+      finite(ox,'ox'); finite(oy,'oy'); finite(dx,'dx'); finite(dy,'dy'); finite(maxDist,'maxDist');
+      let best = null;
+      for (let i = 0; i < allocated; i++) {
+        if (!active[i]) continue;
+        const minX = x[i]-halfWidth[i], maxX = x[i]+halfWidth[i], minY = y[i]-halfHeight[i], maxY = y[i]+halfHeight[i];
+        let tmin = -Infinity, tmax = Infinity;
+        if (dx !== 0) { const t1=(minX-ox)/dx, t2=(maxX-ox)/dx; tmin=Math.max(tmin, Math.min(t1,t2)); tmax=Math.min(tmax, Math.max(t1,t2)); }
+        else if (ox < minX || ox > maxX) continue;
+        if (dy !== 0) { const t1=(minY-oy)/dy, t2=(maxY-oy)/dy; tmin=Math.max(tmin, Math.min(t1,t2)); tmax=Math.min(tmax, Math.max(t1,t2)); }
+        else if (oy < minY || oy > maxY) continue;
+        if (tmax >= tmin && tmin >= 0 && tmin <= maxDist) {
+          if (!best || tmin < best.t) best = { handle: makeHandle(i), t: tmin, x: ox + dx*tmin, y: oy + dy*tmin };
+        }
+      }
+      return best;
+    },
   };
 
   return world;
