@@ -12,13 +12,15 @@ class ArcadeBody {
     return this;
   }
   setCollideWorldBounds() { this._collideWorldBounds = true; return this; }
+  setImmovable(v=true) { this._immovable = v; return this; }
 }
 
 class ArcadePhysics {
-  constructor(world, width, height) {
+  constructor(world, width, height, gravity={x:0,y:0}) {
     this.world = world;
     this.width = width;
     this.height = height;
+    this.gravity = gravity;
   }
   add = {
     existing: (obj, isStatic = false) => {
@@ -103,7 +105,8 @@ export class DisruptorGame {
   }
   async _init() {
     const world = await createWasmWorld({ capacity: 512, fixedDt: 1/60 });
-    this.scene.physics = new ArcadePhysics(world, this.config.width ?? 800, this.config.height ?? 600);
+    const g = this.config.physics?.arcade?.gravity ?? {x:0,y:0};
+    this.scene.physics = new ArcadePhysics(world, this.config.width ?? 800, this.config.height ?? 600, g);
     this.world = world;
     await this.scene.create?.();
     this._running = true;
@@ -112,6 +115,17 @@ export class DisruptorGame {
     await this._ready;
     if (!this._running) return;
     await this.scene.update?.(0, dt*1000);
+    // apply gravity
+    const g=this.scene.physics.gravity;
+    if (g.x || g.y) {
+      const pos={x:0,y:0};
+      for (const obj of this.scene.add.objects) {
+        if (obj.body && !obj.body._immovable) {
+          const info=this.world.inspectBody(obj.body.handle);
+          if (info.type==='dynamic') this.world.setVelocity(obj.body.handle, info.vx + g.x*dt, info.vy + g.y*dt);
+        }
+      }
+    }
     this.world.step(1);
     // sync positions + world bounds
     const pos={x:0,y:0};
