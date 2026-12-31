@@ -64,6 +64,8 @@ class GameObjectFactory {
   }
   group() { return new Group(); }
   staticGroup() { const g = new Group(); g._static=true; return g; }
+  sprite(x,y,key) { return this.rectangle(x,y,32,32,0xffffff); }
+  image(x,y,key) { return this.sprite(x,y,key); }
 }
 
 class InputPlugin {
@@ -88,8 +90,9 @@ class InputPlugin {
   } };
 }
 
+class CameraStub { constructor(){ this.scrollX=0; this.scrollY=0; this.zoom=1; } startFollow(){} setBounds(){} }
 export class Scene {
-  constructor(key) { this.key = key; }
+  constructor(key) { this.key = key; this.cameras = { main: new CameraStub() }; }
 }
 
 export class DisruptorGame {
