@@ -25,43 +25,74 @@ pub fn step(mut x: [f64], mut y: [f64], vx: [f64], vy: [f64], active: [u8], dyna
     }
 }
 
-/// Detect AABB overlaps. Writes normalized (min,max) handle pairs (1-based) into out_a/out_b.
-/// Returns overlap count (saturates at out_cap).
+fn cell_key(cx: i32, cy: i32, cell_count: u32) -> u64 {
+    let ux: u64 = cx.to_i64().to_u64()
+    let uy: u64 = cy.to_i64().to_u64()
+    let a: u64 = 73856093
+    let b: u64 = 19349663
+    let mixed: u64 = ux ^ (uy.wrapping_mul(a)) ^ (ux.wrapping_mul(b))
+    mixed % cell_count.to_u64()
+}
+
+/// Detect AABB overlaps using uniform grid (center cell + 3x3 neighbors).
 @export("d2d_detect_overlaps")
-pub fn detect_overlaps(x: [f64], y: [f64], hw: [f64], hh: [f64], active: [u8], dynamic: [u8], count: u32, mut out_a: [u32], mut out_b: [u32], out_cap: u32) -> u32 {
+pub fn detect_overlaps(x: [f64], y: [f64], hw: [f64], hh: [f64], active: [u8], dynamic: [u8], count: u32, mut out_a: [u32], mut out_b: [u32], out_cap: u32, mut head: [i32], mut cell_next: [i32], cell_count: u32, cell_size: f64) -> u32 {
     let n = count.to_u64()
     let cap = out_cap.to_u64()
+    loop (c: u64 = 0) { if c >= cell_count.to_u64() { break } else { head[c] = -1; continue(c + 1) } }
+    loop (c2: u64 = 0) { if c2 >= n { break } else { cell_next[c2] = -1; continue(c2 + 1) } }
     loop (i: u64 = 0, found: u64 = 0) {
-        if i >= n {
-            break found.to_u32()
-        } else {
+        if i >= n { break found.to_u32() } else {
             if active[i] != 1 {
+                cell_next[i] = -1
                 continue(i + 1, found)
             } else {
-                let next = loop (j: u64 = i + 1, f: u64 = found) {
-                    if j >= n {
-                        break f
-                    } else {
-                        if active[j] != 1 || (dynamic[i] != 1 && dynamic[j] != 1) {
-                            continue(j + 1, f)
-                        } else {
-                            let dx = x[i] - x[j]
-                            let adx = if dx < 0.0 { 0.0 - dx } else { dx }
-                            let dy = y[i] - y[j]
-                            let ady = if dy < 0.0 { 0.0 - dy } else { dy }
-                            if adx < hw[i] + hw[j] && ady < hh[i] + hh[j] {
-                                if f < cap {
-                                    out_a[f] = (i + 1).to_u32()
-                                    out_b[f] = (j + 1).to_u32()
+                let cx = (x[i] / cell_size).floor().to_i32()
+                let cy = (y[i] / cell_size).floor().to_i32()
+                let found2 = loop (ox: i32 = -1, f: u64 = found) {
+                    if ox > 1 { break f } else {
+                        let f2 = loop (oy: i32 = -1, fcy: u64 = f) {
+                            if oy > 1 { break fcy } else {
+                                let k = cell_key(cx + ox, cy + oy, cell_count)
+                                let f3 = loop (j: i32 = head[k], fj: u64 = fcy) {
+                                    if j < 0 { break fj } else {
+                                        let ju = j.to_i64().to_u64()
+                                        let fj2 = if active[ju] != 1 || (dynamic[i] != 1 && dynamic[ju] != 1) {
+                                            fj
+                                        } else {
+                                            let cxj = (x[ju] / cell_size).floor().to_i32()
+                                            let cyj = (y[ju] / cell_size).floor().to_i32()
+                                            if (cxj != cx + ox) || (cyj != cy + oy) {
+                                                fj
+                                            } else {
+                                                let dx = x[i] - x[ju]
+                                                let adx = if dx < 0.0 { 0.0 - dx } else { dx }
+                                                let dy = y[i] - y[ju]
+                                                let ady = if dy < 0.0 { 0.0 - dy } else { dy }
+                                                if adx < hw[i] + hw[ju] && ady < hh[i] + hh[ju] {
+                                                    if fj < cap {
+                                                        let a = if i < ju { i } else { ju }
+                                                        let b = if i < ju { ju } else { i }
+                                                        out_a[fj] = (a + 1).to_u32()
+                                                        out_b[fj] = (b + 1).to_u32()
+                                                    }
+                                                    fj + 1
+                                                } else { fj }
+                                            }
+                                        }
+                                        continue(cell_next[ju], fj2)
+                                    }
                                 }
-                                continue(j + 1, f + 1)
-                            } else {
-                                continue(j + 1, f)
+                                continue(oy + 1, f3)
                             }
                         }
+                        continue(ox + 1, f2)
                     }
                 }
-                continue(i + 1, next)
+                let k0 = cell_key(cx, cy, cell_count)
+                cell_next[i] = head[k0]
+                head[k0] = i.to_i32()
+                continue(i + 1, found2)
             }
         }
     }
