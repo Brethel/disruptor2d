@@ -11,7 +11,7 @@ class CollectScene extends Scene {
     this.physics.add.overlap(this.player, this.coin, () => {
       this.score += 1;
       this.coin.x = 20 + (this.score * 17) % 120;
-      this.world.setPosition(this.coin.body.handle, this.coin.x, this.coin.y);
+      this.physics.world.setPosition(this.coin.body.handle, this.coin.x, this.coin.y);
     });
     this.cursors = this.input.keyboard.createCursorKeys();
   }

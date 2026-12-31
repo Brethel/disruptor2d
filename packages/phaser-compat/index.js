@@ -27,20 +27,29 @@ class ArcadePhysics {
       return obj;
     },
     overlap: (a, b, cb) => {
+      const as = a.getChildren ? a.getChildren() : [a];
+      const bs = b.getChildren ? b.getChildren() : [b];
       this.world.onOverlap((h1, h2) => {
-        const ha = a.body?.handle, hb = b.body?.handle;
-        if ((h1===ha&&h2===hb)||(h1===hb&&h2===ha)) cb?.(a,b);
+        for (const oa of as) for (const ob of bs) {
+          const ha = oa.body?.handle, hb = ob.body?.handle;
+          if ((h1===ha&&h2===hb)||(h1===hb&&h2===ha)) cb?.(oa,ob);
+        }
       });
     },
     collider: (a, b, cb) => {
-      a._solid = true; b._solid = true;
-      if (a.body) this.world.setSolid(a.body.handle, true);
-      if (b.body) this.world.setSolid(b.body.handle, true);
+      const as = a.getChildren ? a.getChildren() : [a];
+      const bs = b.getChildren ? b.getChildren() : [b];
+      for (const o of [...as,...bs]) { o._solid = true; if (o.body) this.world.setSolid(o.body.handle, true); }
       this.add.overlap(a, b, cb);
     },
   };
 }
 
+class Group {
+  constructor() { this.children = []; }
+  add(obj) { this.children.push(obj); return obj; }
+  getChildren() { return this.children; }
+}
 class GameObjectFactory {
   constructor(scene) { this.scene = scene; this.objects = []; }
   rectangle(x, y, width, height, color = 0xffffff) {
@@ -51,6 +60,7 @@ class GameObjectFactory {
     const obj = { type:'text', x, y, text, style, visible:true, setText(t){ this.text=t; return this; } };
     this.objects.push(obj); return obj;
   }
+  group() { return new Group(); }
 }
 
 class InputPlugin {
