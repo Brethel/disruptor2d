@@ -91,8 +91,10 @@ class InputPlugin {
 }
 
 class CameraStub { constructor(){ this.scrollX=0; this.scrollY=0; this.zoom=1; } startFollow(){} setBounds(){} }
+class TimePlugin { constructor(){ this.now=0; this._events=[]; } delayedCall(ms, cb){ this._events.push({at:this.now+ms,cb}); return {remove:()=>{}}; } _tick(dtMs){ this.now+=dtMs; const due=this._events.filter(e=>e.at<=this.now); this._events=this._events.filter(e=>e.at>this.now); for(const e of due) e.cb(); } }
+class EventEmitter { constructor(){ this._m=new Map(); } on(k,cb){ (this._m.get(k)||this._m.set(k,[]).get(k)).push(cb); } emit(k,...a){ for(const cb of (this._m.get(k)||[])) cb(...a); } }
 export class Scene {
-  constructor(key) { this.key = key; this.cameras = { main: new CameraStub() }; }
+  constructor(key) { this.key = key; this.cameras = { main: new CameraStub() }; this.time = new TimePlugin(); this.events = new EventEmitter(); }
 }
 
 export class DisruptorGame {
@@ -117,7 +119,8 @@ export class DisruptorGame {
   async step(dt = 1/60) {
     await this._ready;
     if (!this._running) return;
-    await this.scene.update?.(0, dt*1000);
+    this.scene.time?._tick(dt*1000);
+    await this.scene.update?.(this.scene.time?.now ?? 0, dt*1000);
     // apply gravity
     const g=this.scene.physics.gravity;
     if (g.x || g.y) {
