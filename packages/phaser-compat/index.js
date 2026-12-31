@@ -66,8 +66,8 @@ class GameObjectFactory {
     const obj = { type:'text', x, y, text, style, visible:true, setText(t){ this.text=t; return this; } };
     this.objects.push(obj); return obj;
   }
-  group() { return new Group(); }
-  staticGroup() { const g = new Group(); g._static=true; return g; }
+  group() { return new Group(this.scene); }
+  staticGroup() { return new Group(this.scene, true); }
   sprite(x,y,key) { return this.rectangle(x,y,32,32,0xffffff); }
   image(x,y,key) { return this.sprite(x,y,key); }
 }
