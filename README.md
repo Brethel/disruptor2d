@@ -12,6 +12,8 @@ Disruptor2D is exploring a small, measurable 2D physics subsystem for web games:
 
 **Written in Blood. Built for YouTube Playables.** That is the direction—not a claim of Playables approval, certification, affiliation, or current compatibility.
 
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20the%20project-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/brethel)
+
 ## What exists today
 
 - **Blood/WASM sim core:** `core/` Blood module compiled to WASM; JS adapter owns no sim math. Same T02 slice API for JS baseline and Blood/WASM backends.
@@ -65,7 +67,7 @@ world.step(1);                     // one fixed 1/60 step
 const pos = world.readPosition(player); // { x, y }
 ```
 
-**Current limits (important):** AABB overlap only (no collision response/solids), no rotation, no gravity engine, no queries/raycast. Overlap callback fires for active pairs where at least one body is dynamic; removed slots are reused. `maxOverlapPairs` is exposed in `world.capabilities()`.
+**Current limits (important):** AABB sim. Supported: overlap callbacks, minimal solid separation (`solid:true`), `queryPoint()`, collision `layer`/`mask`, generation-safe handles. Not yet: rotation, gravity engine, raycast/area query, full manifold/impulse response. Overlap callback fires for active pairs where at least one body is dynamic; removed slots are reused. `maxOverlapPairs` is exposed in `world.capabilities()`.
 
 ## Recipes (what works with current API)
 
@@ -82,10 +84,10 @@ const pos = world.readPosition(player); // { x, y }
 - Reuse bodies by removing bullets/enemies; keep counts under capacity.
 - Used by: `examples/arcade/src/survivor-session.js` (`Swarm Protocol`).
 
-### 3) Simple arena mover / bumper (no physics response)
+### 3) Simple arena mover / bumper
 - Dynamic player + dynamic/static obstacles.
-- Use overlap as trigger only (damage zone, pickup, goal, boundary sensor) — not as solid collision.
-- For “solid” feel today: clamp position after `step()` or avoid overlap by game logic. True collision response/slide is **not supported yet**.
+- Use overlap as trigger (damage zone, pickup, goal, sensor), or set `solid:true` for minimal AABB separation/blocking.
+- For full slide/impulse physics: not supported yet (separation is minimal).
 
 Useful commands:
 
@@ -139,7 +141,7 @@ The project is following explicit gates rather than treating the roadmap as ship
 2. **G0-YT — platform feasibility:** conditional; official portal/Test Suite/device/SDK/CSP evidence not run.
 3. **G0-AX — agent contract:** draft schemas/API exist; parity tests pass for the slice, but production contract/freeze still pending.
 4. **T02 onward:** slice contract frozen provisionally; core/adapter continue behind the same API.
-5. **Runtime/TTP:** preliminary sim benchmarks exist (JS vs Blood/WASM; Phaser timing reference is not apples-to-apples). TTP remains dry-run only.
+5. **Runtime/TTP:** preliminary sim benchmarks exist (JS vs Blood/WASM). TTP remains dry-run only.
 
 See [`docs/status.md`](docs/status.md) for the current gate ledger and [`docs/AGENTS.md`](docs/AGENTS.md) for the full engineering plan and non-negotiable rules.
 
@@ -155,11 +157,26 @@ See [`docs/status.md`](docs/status.md) for the current gate ledger and [`docs/AG
 - [Benchmark plan](docs/benchmarks.md)
 - [Token-to-Playable preregistration](bench/token-to-playable/README.md)
 
-## License
 
-MIT. See [`LICENSE`](LICENSE).
+## 🍺 Support Disruptor2D on Ko-fi
 
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20the%20project-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/brethel)
+<p align="center">
+  <a href="https://ko-fi.com/brethel">
+  <img
+    width="223"
+    height="30"
+    alt="Support me on Ko-fi"
+    src="https://github.com/Brethel/Brethel/blob/develop/branding/assets/ko-fi-support.svg"
+  />
+  </a>
+</p>
+
+> **Free software. Questionable fuel.**
+> This project is free, but the beer, buffalo wings, and LLM tokens that fuel its development aren't.
+> If you find it useful, consider buying me a beer, sponsoring a chicken wing, or funding a few thousand tokens of artificial intelligence.
+> Every contribution helps turn questionable dietary choices into useful software.
+>
+> **[https://ko-fi.com/brethel](https://ko-fi.com/brethel)**
 
 ### Why Disruptor?
 
