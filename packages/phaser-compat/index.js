@@ -49,8 +49,21 @@ class GameObjectFactory {
 }
 
 class InputPlugin {
-  constructor() { this.keys = new Set(); this.pointer = { x:0,y:0,isDown:false }; }
-  keyboard = { createCursorKeys: () => ({ left:{isDown:false},right:{isDown:false},up:{isDown:false},down:{isDown:false}, _input:this }) };
+  constructor(target = globalThis) {
+    this.keys = new Set(); this.pointer = { x:0,y:0,isDown:false };
+    this._down = (e) => this.keys.add(e.key?.toLowerCase());
+    this._up = (e) => this.keys.delete(e.key?.toLowerCase());
+    target.addEventListener?.('keydown', this._down);
+    target.addEventListener?.('keyup', this._up);
+  }
+  keyboard = { createCursorKeys: () => {
+    const self=this; return {
+      get left(){ return { isDown: self.keys.has('arrowleft') }; },
+      get right(){ return { isDown: self.keys.has('arrowright') }; },
+      get up(){ return { isDown: self.keys.has('arrowup') }; },
+      get down(){ return { isDown: self.keys.has('arrowdown') }; },
+    };
+  } };
 }
 
 export class Scene {
@@ -80,10 +93,19 @@ export class DisruptorGame {
     if (!this._running) return;
     await this.scene.update?.(0, dt*1000);
     this.world.step(1);
-    // sync positions
+    // sync positions + world bounds
     const pos={x:0,y:0};
     for (const obj of this.scene.add.objects) {
-      if (obj.body) { this.world.readPosition(obj.body.handle, pos); obj.x=pos.x; obj.y=pos.y; }
+      if (obj.body) {
+        this.world.readPosition(obj.body.handle, pos);
+        if (obj.body._collideWorldBounds) {
+          const hw=(obj.width??32)/2, hh=(obj.height??32)/2;
+          const nx=Math.max(hw, Math.min((this.config.width??800)-hw, pos.x));
+          const ny=Math.max(hh, Math.min((this.config.height??600)-hh, pos.y));
+          if (nx!==pos.x || ny!==pos.y) { this.world.setPosition(obj.body.handle,nx,ny); pos.x=nx; pos.y=ny; }
+        }
+        obj.x=pos.x; obj.y=pos.y;
+      }
     }
   }
 }
