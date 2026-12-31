@@ -72,3 +72,22 @@ test('compat: staticGroup create', async () => {
   for (let i=0;i<10;i++) await g.step(1/60);
   assert.ok(g.scene.hit > 0);
 });
+
+test('compat: tutorial-style scene pattern', async () => {
+  class S extends Scene {
+    create() {
+      this.player = this.add.rectangle(100, 100, 20, 20, 0x00ff00);
+      this.physics.add.existing(this.player);
+      this.player.body.setCollideWorldBounds();
+      this.cursors = this.input.keyboard.createCursorKeys();
+    }
+    update() {
+      if (this.cursors.left.isDown) this.player.body.setVelocityX(-160);
+      else if (this.cursors.right.isDown) this.player.body.setVelocityX(160);
+      else this.player.body.setVelocityX(0);
+    }
+  }
+  const g = new DisruptorGame({ width: 200, height: 200, scene: S });
+  await g.step(1/60);
+  assert.equal(g.scene.player.body.velocity.x, 0);
+});
