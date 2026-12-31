@@ -5,8 +5,8 @@ Status: **Accepted for the Courier Chaos spike**. This freezes the demo-slice co
 
 ## Scope
 
-- **In scope:** fixed-step 2D AABB simulation for `examples/arcade/` (Courier Chaos): body creation/removal, velocity/position, overlap detection, deterministic replay for the supported scope.
-- **Out of scope:** gravity, rotation, collision response, restitution/friction, circles/polygons, joints, CCD, spatial broadphase guarantees beyond correctness, networking, audio, rendering, official YouTube Playables SDK.
+- **In scope (implemented):** fixed-step 2D AABB simulation for the current demo slice: body creation/removal, velocity/position, overlap detection, minimal solid separation, layer/mask filtering, point/AABB/raycast queries, deterministic replay for supported scope.
+- **Out of scope:** gravity engine, rotation, full manifold/impulse response, circles/polygons, joints, CCD, networking, audio, rendering, official YouTube Playables SDK.
 
 ## Units and time
 
@@ -22,7 +22,9 @@ addBody({
   x, y,                 // finite numbers, center position
   vx = 0, vy = 0,       // finite numbers, world units/second
   width, height,        // finite positive full AABB dimensions
-  type = "dynamic"      // "dynamic" | "static"
+  type = "dynamic",     // "dynamic" | "static"
+  solid = false,        // participates in minimal separation
+  layer = 1, mask = 0xffffffff // bitmask filter
 }) => handle
 ```
 
@@ -44,7 +46,7 @@ addBody({
 - A pair is reported when two active bodies overlap on AABB bounds and at least one body is dynamic.
 - Pair order is normalized to `(minHandle, maxHandle)`.
 - Overlaps are reported each step while overlapping (no enter/exit event in MVP).
-- No collision response/impulse is applied.
+- Minimal solid separation is applied when `solid:true` and masks allow (AABB min-axis push; velocity zeroed on resolved axis).
 
 ## Diagnostics and capabilities
 
@@ -89,9 +91,14 @@ Required to pass for JS baseline now and for WASM later:
 4. Same inputs produce same positions (deterministic replay).
 5. Courier Chaos smoke path: move, collect parcel, bot hit/loss, restart/reset works without stale-handle errors.
 
+## Utilities (added after initial freeze)
+
+- `reset()`, `inspectBody(handle)`, `destroy()`
+- `queryPoint(x,y)`, `queryAABB(minX,minY,maxX,maxY)`, `raycast(ox,oy,dx,dy,maxDist?)`
+- `capabilities()` includes `maxBodies`, `maxStepsPerCall`, `maxOverlapPairs`.
+
 ## Next
 
-- T03: implement Blood core for this contract.
-- T04: wire WASM backend + loader behind same API; run parity tests.
-- T05: keep demo playable; add headless smoke/parity harness.
-- AX02: validate JSON schemas and add machine-readable fixtures.
+- Add golden fixtures for solid/layer/query behavior.
+- Add ray shape/query expansion only with parity tests.
+- Produce versioned bench artifacts and gate report.

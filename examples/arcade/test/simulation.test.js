@@ -49,3 +49,28 @@ for (const [name, factory] of [['js', createWorld], ['wasm', (cfg) => import('..
     assert.equal(world.readPosition(floor).y, 20);
   });
 }
+
+for (const [name, factory] of [['js', createWorld], ['wasm', (cfg) => import('../../../packages/wasm/simulation-wasm.js').then(m => m.createWasmWorld(cfg))]]) {
+  test(`queryAABB/raycast/reset (${name})`, async () => {
+    const world = await factory({ fixedDt: 1/60 });
+    const a = world.addBody({ x: 10, y: 10, width: 10, height: 10, type: 'static' });
+    const b = world.addBody({ x: 50, y: 10, width: 10, height: 10, type: 'static' });
+    assert.deepEqual(world.queryAABB(0,0,20,20), [a]);
+    const hit = world.raycast(0,10,1,0,100);
+    assert.equal(hit.handle, a);
+    assert.equal(hit.t, 5);
+    world.reset();
+    assert.equal(world.activeBodyCount, 0);
+    assert.deepEqual(world.queryAABB(0,0,100,100), []);
+  });
+
+  test(`layer/mask filters overlap (${name})`, async () => {
+    const world = await factory({ fixedDt: 1/60 });
+    world.addBody({ x: 0, y: 0, width: 10, height: 10, type: 'dynamic', layer: 1, mask: 2 });
+    world.addBody({ x: 0, y: 0, width: 10, height: 10, type: 'static', layer: 4, mask: 4 });
+    const hits = [];
+    world.onOverlap((a,b)=>hits.push([a,b]));
+    world.step(1);
+    assert.equal(hits.length, 0);
+  });
+}
