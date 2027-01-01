@@ -141,3 +141,21 @@ test('compat: collect-stars style flow', async () => {
   for(let i=0;i<120;i++) await g.step(1/60);
   assert.equal(g.scene.score,10);
 });
+
+test('compat: collect-stars scene flow', async () => {
+  class S extends Scene {
+    create() {
+      this.score=0;
+      this.platforms=this.physics.add.staticGroup();
+      this.platforms.create(100,100,200,20,0x0f0);
+      this.player=this.add.rectangle(100,60,20,20,0x0f0);
+      this.physics.add.existing(this.player); this.player._solid=true; this.physics.world.setSolid(this.player.body.handle,true);
+      this.star=this.add.rectangle(100,75,10,10,0xff0); this.physics.add.existing(this.star);
+      this.physics.add.collider(this.player,this.platforms);
+      this.physics.add.overlap(this.player,this.star,()=>{ if(this.star.dead) return; this.star.disableBody(true,true); this.score+=10; });
+    }
+  }
+  const g=new DisruptorGame({width:200,height:200,scene:S,physics:{arcade:{gravity:{x:0,y:300}}}});
+  for(let i=0;i<120;i++) await g.step(1/60);
+  assert.equal(g.scene.score,10);
+});
