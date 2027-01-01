@@ -106,3 +106,19 @@ test('compat: platformer-style scene runs', async () => {
   for (let i=0;i<120;i++) await g.step(1/60);
   assert.ok(g.scene.player.y <= 90.1);
 });
+
+test('compat: collider separates solid bodies', async () => {
+  class S extends Scene {
+    create() {
+      this.floor = this.add.rectangle(100, 100, 200, 20, 0x888888);
+      this.physics.add.existing(this.floor, true);
+      this.player = this.add.rectangle(100, 60, 20, 20, 0x0f0);
+      this.physics.add.existing(this.player);
+      this.player.body.setVelocity(0, 200);
+      this.physics.add.collider(this.player, this.floor);
+    }
+  }
+  const g = new DisruptorGame({ width: 200, height: 200, scene: S });
+  for (let i=0;i<30;i++) await g.step(1/60);
+  assert.ok(g.scene.player.y <= 80.1);
+});
