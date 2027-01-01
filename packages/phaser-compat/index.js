@@ -40,8 +40,8 @@ class ArcadePhysics {
   setBounds(x,y,width,height){ this.bounds={x,y,width,height}; this.width=width; this.height=height; }
   enable(){}
   enableBody(){}
-  pause(){}
-  resume(){}
+  pause(){ this._paused=true; }
+  resume(){ this._paused=false; }
   add = {
     staticGroup: () => this.scene.add.staticGroup(),
     group: (config) => this.scene.add.group(),
@@ -176,7 +176,7 @@ export class DisruptorGame {
   }
   async step(dt = 1/60) {
     await this._ready;
-    if (!this._running) return;
+    if (!this._running || this.scene.physics._paused) return;
     this.scene.time?._tick(dt*1000);
     await this.scene.update?.(this.scene.time?.now ?? 0, dt*1000);
     // apply gravity
