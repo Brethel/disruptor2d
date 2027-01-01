@@ -75,18 +75,21 @@ class Group {
   create(x,y,w,h,color=0xffffff){ const o=this.scene.add.rectangle(x,y,w,h,color); this.scene.physics.add.existing(o, this.isStatic); this.add(o); return o; }
   getChildren() { return this.children; }
 }
-function withCommon(obj){
+function withCommon(obj, scene){
   obj.setOrigin=function(){return obj;}; obj.setDepth=function(){return obj;}; obj.setScrollFactor=function(){return obj;}; obj.setScale=function(){return obj;};
+  obj.setActive=function(v){obj.active=v; return obj;}; obj.setVisible=function(v){obj.visible=v; return obj;};
+  obj.destroy=function(){ obj.visible=false; obj.dead=true; if(obj.body?.handle!=null && scene?.physics?.world?.world) { try{ scene.physics.world.world.removeBody(obj.body.handle);}catch{} } return obj; };
+  obj.active=true;
   return obj;
 }
 class GameObjectFactory {
   constructor(scene) { this.scene = scene; this.objects = []; }
   rectangle(x, y, width, height, color = 0xffffff) {
-    const obj = withCommon({ type:'rectangle', x, y, width, height, color, visible:true });
+    const obj = withCommon({ type:'rectangle', x, y, width, height, color, visible:true }, this.scene);
     this.objects.push(obj); return obj;
   }
   text(x, y, text, style = {}) {
-    const obj = withCommon({ type:'text', x, y, text, style, visible:true, setText(t){ this.text=t; return this; } });
+    const obj = withCommon({ type:'text', x, y, text, style, visible:true, setText(t){ this.text=t; return this; } }, this.scene);
     this.objects.push(obj); return obj;
   }
   group() { return new Group(this.scene); }
