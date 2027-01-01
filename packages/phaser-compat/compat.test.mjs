@@ -122,3 +122,22 @@ test('compat: collider separates solid bodies', async () => {
   for (let i=0;i<30;i++) await g.step(1/60);
   assert.ok(g.scene.player.y <= 80.1);
 });
+
+test('compat: collect-stars style flow', async () => {
+  class S extends Scene {
+    preload(){}
+    create(){
+      this.score=0; this.scoreText=this.add.text(0,0,'0',{});
+      this.platforms=this.physics.add.staticGroup();
+      const ground=this.add.rectangle(100,190,200,20,0x0f0); this.physics.add.existing(ground,true); this.platforms.add(ground);
+      this.player=this.add.rectangle(100,150,20,20,0x00f); this.physics.add.existing(this.player); this.player.body.setCollideWorldBounds();
+      this.star=this.add.rectangle(100,150,10,10,0xff0); this.physics.add.existing(this.star);
+      this.physics.add.collider(this.player,this.platforms);
+      this.physics.add.overlap(this.player,this.star,()=>{ if(this.star.dead) return; this.score+=10; this.scoreText.setText(String(this.score)); this.star.destroy(); });
+    }
+    update(){}
+  }
+  const g=new DisruptorGame({width:200,height:200,scene:S,physics:{arcade:{gravity:{x:0,y:300}}}});
+  for(let i=0;i<120;i++) await g.step(1/60);
+  assert.equal(g.scene.score,10);
+});
