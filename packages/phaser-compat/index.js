@@ -149,7 +149,7 @@ class EventEmitter { constructor(){ this._m=new Map(); } on(k,cb){ (this._m.get(
 class DataStore { constructor(){ this._=new Map(); } set(k,v){this._.set(k,v);} get(k){return this._.get(k);} inc(k,by=1){this.set(k,(this.get(k)||0)+by);} }
 class LoaderPlugin { image(){} spritesheet(){} audio(){} on(){} start(){} }
 export class Scene {
-  constructor(key) { this.key = key; this.cameras = { main: new CameraStub() }; this.time = new TimePlugin(); this.events = new EventEmitter(); this.load = new LoaderPlugin(); this.data=new DataStore(); this.registry=new DataStore(); this.anims={create:()=>{},generateFrameNumbers:()=>[]}; this.textures={exists:()=>false}; this.make={graphics:()=>({fillStyle:()=>{},fillCircle:()=>{},generateTexture:()=>{},destroy:()=>{}})}; this.scale={width:0,height:0}; this.sys={game:null,settings:{key}}; }
+  constructor(key) { this.key = key; this.cameras = { main: new CameraStub() }; this.time = new TimePlugin(); this.events = new EventEmitter(); this.load = new LoaderPlugin(); this.data=new DataStore(); this.registry=new DataStore(); this.anims={create:()=>{},generateFrameNumbers:()=>[]}; this.textures={exists:()=>false}; this.make={graphics:()=>({fillStyle:()=>{},fillCircle:()=>{},generateTexture:()=>{},destroy:()=>{}})}; this.scale={width:0,height:0}; this.children={list:()=>this.add.objects}; this.sys={game:null,settings:{key}}; }
   scene = { restart: () => { this.sys?.game?._restart?.(); } };
 }
 
