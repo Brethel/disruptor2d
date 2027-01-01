@@ -158,7 +158,8 @@ export class DisruptorGame {
     this.config = config;
     this.canvas = null;
     this.ctx = null;
-    this.scene = typeof config.scene === 'function' ? new config.scene() : config.scene;
+    const SceneClass = Array.isArray(config.scene) ? config.scene[0] : config.scene;
+    this.scene = typeof SceneClass === 'function' ? new SceneClass() : Object.assign(new Scene(), SceneClass);
     this.scene.add = new GameObjectFactory(this.scene);
     this.scene.input = new InputPlugin();
     this._running = false;
