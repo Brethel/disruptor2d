@@ -174,3 +174,18 @@ test('compat: blocked.down reported after landing', async () => {
   for(let i=0;i<120;i++) await g.step(1/60);
   assert.ok(g.scene.player.body.blocked.down || g.scene.player.y <= 90.1);
 });
+
+test('compat: collider with staticGroup.create', async () => {
+  class S extends Scene {
+    create(){
+      this.platforms=this.physics.add.staticGroup();
+      this.platforms.create(100,100,200,20,0x0f0);
+      this.player=this.physics.add.sprite(100,50, '');
+      this.player.body.setCollideWorldBounds(true);
+      this.physics.add.collider(this.player,this.platforms);
+    }
+  }
+  const g=new DisruptorGame({width:200,height:200,scene:S,physics:{arcade:{gravity:{x:0,y:300}}}});
+  for(let i=0;i<120;i++) await g.step(1/60);
+  assert.ok(g.scene.player.y <= 90.1);
+});
