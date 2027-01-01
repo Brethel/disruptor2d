@@ -63,29 +63,29 @@ class ArcadePhysics {
       if (isStatic) obj.body.setImmovable();
       return obj;
     },
-    overlap: (a, b, cb) => {
-      const as = a.getChildren ? a.getChildren() : [a];
-      const bs = b.getChildren ? b.getChildren() : [b];
+    overlap: (a, b, cb, processCb, context) => {
+      const as = a.getChildren ? a.getChildren() : (Array.isArray(a)?a:[a]);
+      const bs = b.getChildren ? b.getChildren() : (Array.isArray(b)?b:[b]);
       this.world.onOverlap((h1, h2) => {
         for (const oa of as) for (const ob of bs) {
           const ha = oa.body?.handle, hb = ob.body?.handle;
           if ((h1===ha&&h2===hb)||(h1===hb&&h2===ha)) {
-            // rough touching flags
             if (oa.body && ob.body) {
               if (oa.y < ob.y) { oa.body.touching.down=true; ob.body.touching.up=true; }
               if (oa.y > ob.y) { oa.body.touching.up=true; ob.body.touching.down=true; }
               if (oa._solid && ob._solid) { oa.body.blocked = {...oa.body.blocked, ...oa.body.touching}; ob.body.blocked = {...ob.body.blocked, ...ob.body.touching}; }
             }
-            cb?.(oa,ob);
+            if (processCb && !processCb.call(context, oa, ob)) return;
+            cb?.call(context, oa, ob);
           }
         }
       });
     },
-    collider: (a, b, cb) => {
-      const as = a.getChildren ? a.getChildren() : [a];
-      const bs = b.getChildren ? b.getChildren() : [b];
+    collider: (a, b, cb, processCb, context) => {
+      const as = a.getChildren ? a.getChildren() : (Array.isArray(a)?a:[a]);
+      const bs = b.getChildren ? b.getChildren() : (Array.isArray(b)?b:[b]);
       for (const o of [...as,...bs]) { o._solid = true; if (o.body) this.world.setSolid(o.body.handle, true); }
-      this.add.overlap(a, b, cb);
+      this.add.overlap(a, b, cb, processCb, context);
     },
   };
 }
