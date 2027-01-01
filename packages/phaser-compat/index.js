@@ -207,8 +207,10 @@ export class DisruptorGame {
     const pos={x:0,y:0};
     for (const obj of this.scene.add.objects) {
       if (obj.body && obj.body.enable !== false) {
-        obj.body.blocked.down=obj.body.blocked.up=obj.body.blocked.left=obj.body.blocked.right=false;
-        obj.body.touching.down=obj.body.touching.up=obj.body.touching.left=obj.body.touching.right=false;
+        const info = this.world.inspectBody ? this.world.inspectBody(obj.body.handle) : null;
+        const b = info?.blocked || {down:false,up:false,left:false,right:false};
+        obj.body.blocked = { ...b };
+        obj.body.touching = { ...obj.body.touching, ...b };
         this.world.readPosition(obj.body.handle, pos);
         if (obj.body._collideWorldBounds) {
           const hw=(obj.width??32)/2, hh=(obj.height??32)/2;
