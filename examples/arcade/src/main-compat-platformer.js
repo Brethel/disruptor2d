@@ -20,6 +20,7 @@ class MainScene extends Scene {
     this.cursors = this.input.keyboard.createCursorKeys();
   }
   update() {
+    if (this.input.keys.has('r')) { this.scene.restart(); return; }
     if (this.cursors.left.isDown) this.player.body.setVelocityX(-160);
     else if (this.cursors.right.isDown) this.player.body.setVelocityX(160);
     else this.player.body.setVelocityX(0);
