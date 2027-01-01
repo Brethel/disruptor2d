@@ -33,6 +33,7 @@ class ArcadeBody {
   setMaxVelocity(){ return this; }
   setAngularVelocity(){ return this; }
   setGravityY(){ return this; }
+  reset(x,y){ this.world.setPosition(this.handle,x,y); this.velocity.x=0; this.velocity.y=0; this.world.setVelocity(this.handle,0,0); return this; }
 }
 
 class ArcadePhysics {
