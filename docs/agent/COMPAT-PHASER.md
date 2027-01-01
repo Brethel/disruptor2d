@@ -5,12 +5,12 @@ Status: experimental. Goal: Phaser-shaped API over Disruptor2D Blood/WASM sim.
 ## Supported (current)
 
 - `new DisruptorGame({ width, height, scene, physics.arcade.gravity })`
-- `Scene` lifecycle: `create()`, `update(time, delta)`
-- `this.add.rectangle(x,y,w,h,color)`, `this.add.text(x,y,text,style)`, `this.add.group()`, `this.add.staticGroup()`
-- `this.physics.add.existing(obj, isStatic)`, `overlap(a,b,cb)`, `collider(a,b,cb)`
-- `body.setVelocity(x,y)`, `setCollideWorldBounds()`, `setImmovable()`
-- `this.input.keyboard.createCursorKeys()`, pointer state
-- `this.time.delayedCall()`, `this.events`
+- `Scene` lifecycle: `preload/create/update/step`, `scene.restart()`
+- `add.rectangle/text/image/sprite/group/staticGroup`, common stubs (`setOrigin/Scale/Visible/StrokeStyle`)
+- `physics.add.existing/sprite/image/staticImage/staticGroup/group/collider/overlap`
+- `body.setVelocity/setVelocityX/Y`, `setCollideWorldBounds()`, `setImmovable()`, `reset()`, `enable`
+- `input.keyboard.createCursorKeys/addKey/addKeys`, pointer state + events
+- `time.delayedCall`, `events.on/emit`, `cameras/scale/data/registry` stubs
 
 ## Example
 
