@@ -72,6 +72,10 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
   f64(e,x).fill(0); f64(e,y).fill(0); f64(e,vx).fill(0); f64(e,vy).fill(0); f64(e,hw).fill(0); f64(e,hh).fill(0); u8(e,active).fill(0); u8(e,dynamic).fill(0); u8(e,solid).fill(0); u32(e,layer).fill(0); u32(e,mask).fill(0); u32(e,layer).fill(0); u32(e,mask).fill(0);
 
   const generation = new Uint16Array(capacity);
+  const blockedDown = new Uint8Array(capacity);
+  const blockedUp = new Uint8Array(capacity);
+  const blockedLeft = new Uint8Array(capacity);
+  const blockedRight = new Uint8Array(capacity);
   let allocated = 0;
   let activeCount = 0;
   let overlapListener = null;
@@ -128,6 +132,9 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
       for (let s = 0; s < steps; s++) {
         e.d2d_step(x.ptr,x.len,y.ptr,y.len,vx.ptr,vx.len,vy.ptr,vy.len,active.ptr,active.len,dynamic.ptr,dynamic.len,count,fixedDt,1);
         e.d2d_resolve_solids(x.ptr,x.len,y.ptr,y.len,vx.ptr,vx.len,vy.ptr,vy.len,hw.ptr,hw.len,hh.ptr,hh.len,active.ptr,active.len,dynamic.ptr,dynamic.len,solid.ptr,solid.len,layer.ptr,layer.len,mask.ptr,mask.len,count);
+        blockedDown.fill(0,0,count); blockedUp.fill(0,0,count); blockedLeft.fill(0,0,count); blockedRight.fill(0,0,count);
+        const xs=f64(e,x), ys=f64(e,y), hws=f64(e,hw), hhs=f64(e,hh), act=u8(e,active), dyn=u8(e,dynamic), sol=u8(e,solid), lay=u32(e,layer), msk=u32(e,mask);
+        for(let i=0;i<count;i++){ if(!act[i]||!sol[i]) continue; for(let j=i+1;j<count;j++){ if(!act[j]||!sol[j]||(!dyn[i]&&!dyn[j])) continue; if(((lay[i]&msk[j])===0)||((lay[j]&msk[i])===0)) continue; const dx=xs[i]-xs[j], adx=Math.abs(dx); const dy=ys[i]-ys[j], ady=Math.abs(dy); const ox=(hws[i]+hws[j])-adx, oy=(hhs[i]+hhs[j])-ady; if(ox<=0||oy<=0) continue; if(ox<oy){ const sx=dx<0?-1:1; if(dyn[i]&&!dyn[j]){ if(sx>0) blockedLeft[i]=1; else blockedRight[i]=1; } else if(!dyn[i]&&dyn[j]){ if(sx>0) blockedRight[j]=1; else blockedLeft[j]=1; } else { if(sx>0){blockedLeft[i]=1;blockedRight[j]=1;} else {blockedRight[i]=1;blockedLeft[j]=1;} } } else { const sy=dy<0?-1:1; if(dyn[i]&&!dyn[j]){ if(sy>0) blockedUp[i]=1; else blockedDown[i]=1; } else if(!dyn[i]&&dyn[j]){ if(sy>0) blockedDown[j]=1; else blockedUp[j]=1; } else { if(sy>0){blockedUp[i]=1;blockedDown[j]=1;} else {blockedDown[i]=1;blockedUp[j]=1;} } } } }
         if (overlapListener) {
           const n = e.d2d_detect_overlaps(x.ptr,x.len,y.ptr,y.len,hw.ptr,hw.len,hh.ptr,hh.len,active.ptr,active.len,dynamic.ptr,dynamic.len,layer.ptr,layer.len,mask.ptr,mask.len,count,outA.ptr,outA.len,outB.ptr,outB.len,outA.len,gridHead.ptr,gridHead.len,gridNext.ptr,gridNext.len,cellCount,cellSize);
           if (n > outA.len) {
@@ -159,7 +166,7 @@ export async function createWasmWorld({ capacity = manifest.limits.maxBodies, fi
         solid: u8(e, solid)[slot] === 1,
         layer: u32(e, layer)[slot] >>> 0,
         mask: u32(e, mask)[slot] >>> 0,
-        blocked: { down:false, up:false, left:false, right:false },
+        blocked: { down:!!blockedDown[slot], up:!!blockedUp[slot], left:!!blockedLeft[slot], right:!!blockedRight[slot] },
       };
     },
     setSolid(handle, value = true) { const slot = slotFor(handle); u8(e, solid)[slot] = value ? 1 : 0; },
