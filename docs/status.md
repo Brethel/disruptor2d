@@ -38,7 +38,7 @@ Last updated: 2026-12-31
 
 ## Next actions
 
-1. **Arcade Micro-Compat v0 (primary):** define compat matrix + implement `Game/Scene` shell, minimal GameObjects, arcade body/overlap/collider wrapper, keyboard/pointer input.
+1. **Arcade Micro-Compat v0 (primary):** grow compat matrix into runnable Phaser-style scenes (more body API, camera, assets, scene lifecycle).
 2. Add G1 browser-parity smoke + full contract fixture coverage (incl. grid/solids/layers/query/raycast).
 3. Produce versioned G2 bench artifacts (Disruptor2D vs Phaser equivalent) with size/perf.
 4. Keep YouTube Playables constraints in contracts; real SDK evidence when access exists.

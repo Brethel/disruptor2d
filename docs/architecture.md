@@ -38,7 +38,7 @@ Standalone/headless mode (current demo/tests) uses the same core/API without a f
 | Demo shell | `examples/arcade/` | Swarm Protocol (Canvas/DOM), mock host | working |
 | Agent docs/contracts | `docs/agent/` | quickstart, API ref, contracts, replay fixtures | draft/active |
 | Bench/runtime | `bench/runtime/` | JS vs WASM + scenario benches, saved artifacts | preliminary |
-| Compat layer (planned) | `packages/` (TBD) | Phaser-shaped replacement API | not started |
+| Compat layer | `packages/phaser-compat/` | Phaser-shaped replacement API (Micro-Compat v0) | started |
 | Platform adapters | `packages/` (TBD) | web/YouTube/headless adapters | not started |
 
 ## Decisions

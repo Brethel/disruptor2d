@@ -71,8 +71,9 @@ Codes: `D2D_BAD_CONFIG`, `D2D_INVALID_HANDLE`, `D2D_CAPACITY_EXCEEDED`, `D2D_UNS
 
 ## Limits (current)
 
-- AABB only. No rotation, no gravity engine, no collision manifold/impulse.
+- AABB only. No rotation, no gravity engine in core, no collision manifold/impulse.
 - Minimal solid separation is supported (`solid:true`) with layer/mask filtering.
 - Overlap callbacks fire for active pairs where at least one body is dynamic and masks allow.
+- Query helpers: `queryPoint`, `queryAABB`, `raycast`.
 - `maxOverlapPairs` is capped per world; overflow throws `D2D_CAPACITY_EXCEEDED`.
 - Determinism: same build + same inputs expected; cross-platform bit-exact not guaranteed.

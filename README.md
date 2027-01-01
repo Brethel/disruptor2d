@@ -17,10 +17,11 @@ Disruptor2D is exploring a small, measurable 2D physics subsystem for web games:
 ## What exists today
 
 - **Blood/WASM sim core:** `core/` Blood module compiled to WASM; JS adapter owns no sim math. Same T02 slice API for JS baseline and Blood/WASM backends.
-- **Playable demo:** `Swarm Protocol` runs in `examples/arcade/` (Canvas/DOM). The game session is framework-agnostic; the default backend is Blood/WASM.
+- **Playable demos:** `Swarm Protocol` (`/`, Canvas/DOM) and Phaser-shaped compat demos (`/compat.html`, `/compat-platformer.html`) over the same Blood/WASM core.
+- **Micro-Compat v0 (started):** `packages/phaser-compat` provides a small Phaser-shaped API (`Game/Scene`, bodies/collider/overlap, groups, cursors, text, lifecycle stubs). See `docs/agent/COMPAT-MATRIX.md`.
 - **Mocked platform seam:** pause/resume, readiness, audio and in-memory save/load are local stubs. No YouTube SDK or network calls.
-- **Preliminary sim benchmarks:** `npm run bench:sim` compares JS vs Blood/WASM (same workload, matching checksums/overlaps). `npm run bench:session` compares scripted game outcomes. `npm run bench:browser` runs the same JS vs Blood/WASM comparison in-browser.
-- **Not done:** no installable consumer package, no frozen production API/ABI, no platform certification evidence.
+- **Preliminary sim benchmarks:** `npm run bench:sim` compares JS vs Blood/WASM (same workload, matching checksums/overlaps). `npm run bench:compat` measures compat-loop timing.
+- **Not done:** full Phaser API parity, installable/released consumer package, frozen production API/ABI, YouTube platform evidence.
 
 ## Preliminary benchmark (local, sim-only)
 
@@ -67,7 +68,7 @@ world.step(1);                     // one fixed 1/60 step
 const pos = world.readPosition(player); // { x, y }
 ```
 
-**Current limits (important):** AABB sim. Supported: overlap callbacks, minimal solid separation (`solid:true`), `queryPoint()`, collision `layer`/`mask`, generation-safe handles. Not yet: rotation, gravity engine, raycast/area query, full manifold/impulse response. Overlap callback fires for active pairs where at least one body is dynamic; removed slots are reused. `maxOverlapPairs` is exposed in `world.capabilities()`.
+**Current limits (important):** AABB sim. Supported: overlap callbacks, minimal solid separation (`solid:true`), `queryPoint/AABB/raycast`, collision `layer`/`mask`, generation-safe handles. Not yet: rotation, gravity engine in core, full manifold/impulse response. Overlap callback fires for active pairs where at least one body is dynamic and masks allow. `maxOverlapPairs` is exposed in `world.capabilities()`.
 
 ## Recipes (what works with current API)
 
