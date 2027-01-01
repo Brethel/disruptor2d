@@ -24,7 +24,7 @@ class MainScene extends Scene {
     if (this.cursors.left.isDown) this.player.body.setVelocityX(-160);
     else if (this.cursors.right.isDown) this.player.body.setVelocityX(160);
     else this.player.body.setVelocityX(0);
-    if (this.cursors.up.isDown && (this.player.body.blocked.down || this.player.body.touching.down)) this.player.body.setVelocityY(-260);
+    if (this.cursors.up.isDown && (this.player.body.blocked.down || this.player.body.touching.down)) this.player.body.setVelocityY(-320);
   }
 }
 const canvas=document.getElementById('game'); const ctx=canvas.getContext('2d');
