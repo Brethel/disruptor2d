@@ -9,6 +9,9 @@ class ArcadeBody {
       get x(){return this._x;}, set x(v){this._x=v; self.world.setVelocity(self.handle,this._x,this._y);},
       get y(){return this._y;}, set y(v){this._y=v; self.world.setVelocity(self.handle,this._x,this._y);},
     };
+    this.blocked = { down:false, up:false, left:false, right:false };
+    this.touching = { down:false, up:false, left:false, right:false };
+    this.allowGravity = true;
   }
   setVelocity(x, y = x) {
     this.velocity.x = x; this.velocity.y = y;
@@ -58,7 +61,15 @@ class ArcadePhysics {
       this.world.onOverlap((h1, h2) => {
         for (const oa of as) for (const ob of bs) {
           const ha = oa.body?.handle, hb = ob.body?.handle;
-          if ((h1===ha&&h2===hb)||(h1===hb&&h2===ha)) cb?.(oa,ob);
+          if ((h1===ha&&h2===hb)||(h1===hb&&h2===ha)) {
+            // rough touching flags
+            if (oa.body && ob.body) {
+              if (oa.y < ob.y) { oa.body.touching.down=true; ob.body.touching.up=true; }
+              if (oa.y > ob.y) { oa.body.touching.up=true; ob.body.touching.down=true; }
+              if (oa._solid && ob._solid) { oa.body.blocked = {...oa.body.blocked, ...oa.body.touching}; ob.body.blocked = {...ob.body.blocked, ...ob.body.touching}; }
+            }
+            cb?.(oa,ob);
+          }
         }
       });
     },
@@ -172,7 +183,7 @@ export class DisruptorGame {
     const g=this.scene.physics.gravity;
     if (g.x || g.y) {
       for (const obj of this.scene.add.objects) {
-        if (obj.body && !obj.body._immovable) {
+        if (obj.body && !obj.body._immovable && obj.body.allowGravity !== false) {
           const info=this.world.inspectBody(obj.body.handle);
           if (info.type==='dynamic') this.world.setVelocity(obj.body.handle, info.vx + g.x*dt, info.vy + g.y*dt);
         }
@@ -183,12 +194,16 @@ export class DisruptorGame {
     const pos={x:0,y:0};
     for (const obj of this.scene.add.objects) {
       if (obj.body) {
+        obj.body.blocked.down=obj.body.blocked.up=obj.body.blocked.left=obj.body.blocked.right=false;
+        obj.body.touching.down=obj.body.touching.up=obj.body.touching.left=obj.body.touching.right=false;
         this.world.readPosition(obj.body.handle, pos);
         if (obj.body._collideWorldBounds) {
           const hw=(obj.width??32)/2, hh=(obj.height??32)/2;
           const nx=Math.max(hw, Math.min((this.config.width??800)-hw, pos.x));
           const ny=Math.max(hh, Math.min((this.config.height??600)-hh, pos.y));
-          if (nx!==pos.x || ny!==pos.y) { this.world.setPosition(obj.body.handle,nx,ny); pos.x=nx; pos.y=ny; }
+          if (nx<pos.x) obj.body.blocked.left=true; if (nx>pos.x) obj.body.blocked.right=true;
+          if (ny<pos.y) obj.body.blocked.up=true; if (ny>pos.y) obj.body.blocked.down=true;
+          if (nx!==pos.x || ny!==pos.y) { this.world.setPosition(obj.body.handle,nx,ny); pos.x=nx; pos.y=ny; if(obj.body.blocked.down||obj.body.blocked.up) obj.body.velocity.y=0; }
         }
         obj.x=pos.x; obj.y=pos.y;
       }
