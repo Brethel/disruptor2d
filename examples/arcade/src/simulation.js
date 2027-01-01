@@ -47,6 +47,10 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
   const layer = new Uint32Array(capacity);
   const mask = new Uint32Array(capacity);
   const generation = new Uint16Array(capacity);
+  const blockedDown = new Uint8Array(capacity);
+  const blockedUp = new Uint8Array(capacity);
+  const blockedLeft = new Uint8Array(capacity);
+  const blockedRight = new Uint8Array(capacity);
   let allocated = 0;
   let activeCount = 0;
   let overlapListener = null;
@@ -90,6 +94,7 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
   }
 
   function resolveSolids() {
+    blockedDown.fill(0); blockedUp.fill(0); blockedLeft.fill(0); blockedRight.fill(0);
     visitPairs((i, j) => {
       const a = i < j ? i : j; const b = i < j ? j : i;
       if (!active[a] || !active[b] || !solid[a] || !solid[b] || (!dynamic[a] && !dynamic[b])) return;
@@ -101,14 +106,14 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
       if (ox <= 0 || oy <= 0) return;
       if (ox < oy) {
         const sx = dx < 0 ? -1 : 1;
-        if (dynamic[a] && !dynamic[b]) { x[a] += sx * ox; vx[a] = 0; }
-        else if (!dynamic[a] && dynamic[b]) { x[b] -= sx * ox; vx[b] = 0; }
-        else { const h2 = ox * 0.5; x[a] += sx * h2; x[b] -= sx * h2; vx[a] = 0; vx[b] = 0; }
+        if (dynamic[a] && !dynamic[b]) { x[a] += sx * ox; vx[a] = 0; if(sx>0) blockedLeft[a]=1; else blockedRight[a]=1; }
+        else if (!dynamic[a] && dynamic[b]) { x[b] -= sx * ox; vx[b] = 0; if(sx>0) blockedRight[b]=1; else blockedLeft[b]=1; }
+        else { const h2 = ox * 0.5; x[a] += sx * h2; x[b] -= sx * h2; vx[a] = 0; vx[b] = 0; if(sx>0){blockedLeft[a]=1;blockedRight[b]=1;} else {blockedRight[a]=1;blockedLeft[b]=1;} }
       } else {
         const sy = dy < 0 ? -1 : 1;
-        if (dynamic[a] && !dynamic[b]) { y[a] += sy * oy; vy[a] = 0; }
-        else if (!dynamic[a] && dynamic[b]) { y[b] -= sy * oy; vy[b] = 0; }
-        else { const h2 = oy * 0.5; y[a] += sy * h2; y[b] -= sy * h2; vy[a] = 0; vy[b] = 0; }
+        if (dynamic[a] && !dynamic[b]) { y[a] += sy * oy; vy[a] = 0; if(sy>0) blockedUp[a]=1; else blockedDown[a]=1; }
+        else if (!dynamic[a] && dynamic[b]) { y[b] -= sy * oy; vy[b] = 0; if(sy>0) blockedDown[b]=1; else blockedUp[b]=1; }
+        else { const h2 = oy * 0.5; y[a] += sy * h2; y[b] -= sy * h2; vy[a] = 0; vy[b] = 0; if(sy>0){blockedUp[a]=1;blockedDown[b]=1;} else {blockedDown[a]=1;blockedUp[b]=1;} }
       }
     });
   }
@@ -220,7 +225,7 @@ export function createWorld({ capacity = manifest.limits.maxBodies, fixedDt = DE
     },
     inspectBody(handle) {
       const slot = slotFor(handle);
-      return { handle, x: x[slot], y: y[slot], vx: vx[slot], vy: vy[slot], width: halfWidth[slot]*2, height: halfHeight[slot]*2, type: dynamic[slot]===1?'dynamic':'static', solid: solid[slot]===1, layer: layer[slot]>>>0, mask: mask[slot]>>>0 };
+      return { handle, x: x[slot], y: y[slot], vx: vx[slot], vy: vy[slot], width: halfWidth[slot]*2, height: halfHeight[slot]*2, type: dynamic[slot]===1?'dynamic':'static', solid: solid[slot]===1, layer: layer[slot]>>>0, mask: mask[slot]>>>0, blocked:{down:!!blockedDown[slot],up:!!blockedUp[slot],left:!!blockedLeft[slot],right:!!blockedRight[slot]} };
     },
     setSolid(handle, value = true) { const slot = slotFor(handle); solid[slot] = value ? 1 : 0; },
     queryPoint(px, py) {
