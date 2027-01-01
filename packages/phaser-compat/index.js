@@ -99,6 +99,7 @@ class Group {
 function withCommon(obj, scene){
   obj.setOrigin=function(){return obj;}; obj.setDepth=function(){return obj;}; obj.setScrollFactor=function(){return obj;}; obj.setScale=function(){return obj;};
   obj.setActive=function(v){obj.active=v; return obj;}; obj.setVisible=function(v){obj.visible=v; return obj;};
+  obj.disableBody=function(hide=true,disable=true){ if(hide) obj.visible=false; if(disable && obj.body){ obj.body.enable=false; try{ scene.physics.world.world.removeBody(obj.body.handle);}catch{} } obj.dead=true; return obj; };
   obj.destroy=function(){ obj.visible=false; obj.dead=true; if(obj.body?.handle!=null && scene?.physics?.world?.world) { try{ scene.physics.world.world.removeBody(obj.body.handle);}catch{} } return obj; };
   obj.active=true;
   return obj;
