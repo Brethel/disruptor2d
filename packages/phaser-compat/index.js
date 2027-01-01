@@ -67,14 +67,18 @@ class Group {
   create(x,y,w,h,color=0xffffff){ const o=this.scene.add.rectangle(x,y,w,h,color); this.scene.physics.add.existing(o, this.isStatic); this.add(o); return o; }
   getChildren() { return this.children; }
 }
+function withCommon(obj){
+  obj.setOrigin=function(){return obj;}; obj.setDepth=function(){return obj;}; obj.setScrollFactor=function(){return obj;}; obj.setScale=function(){return obj;};
+  return obj;
+}
 class GameObjectFactory {
   constructor(scene) { this.scene = scene; this.objects = []; }
   rectangle(x, y, width, height, color = 0xffffff) {
-    const obj = { type:'rectangle', x, y, width, height, color, visible:true };
+    const obj = withCommon({ type:'rectangle', x, y, width, height, color, visible:true });
     this.objects.push(obj); return obj;
   }
   text(x, y, text, style = {}) {
-    const obj = { type:'text', x, y, text, style, visible:true, setText(t){ this.text=t; return this; } };
+    const obj = withCommon({ type:'text', x, y, text, style, visible:true, setText(t){ this.text=t; return this; } });
     this.objects.push(obj); return obj;
   }
   group() { return new Group(this.scene); }
