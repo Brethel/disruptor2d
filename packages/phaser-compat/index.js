@@ -21,6 +21,8 @@ class ArcadeBody {
   setImmovable(v=true) { this._immovable = v; return this; }
   setBounce() { return this; } // TODO: bounce physics
   setCircle() { return this; } // TODO: circle bodies
+  setSize(w,h){ this.width=w; this.height=h; return this; }
+  refreshBody(){ return this; }
 }
 
 class ArcadePhysics {
@@ -89,6 +91,7 @@ class GameObjectFactory {
   staticGroup() { return new Group(this.scene, true); }
   sprite(x,y,key) { return this.rectangle(x,y,32,32,0xffffff); }
   image(x,y,key) { return this.sprite(x,y,key); }
+  layer() { return { add:()=>{} }; }
 }
 
 class InputPlugin {
