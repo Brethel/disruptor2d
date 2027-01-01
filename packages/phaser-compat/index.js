@@ -122,15 +122,17 @@ class GameObjectFactory {
 class InputPlugin {
   constructor(target = globalThis) {
     this.keys = new Set(); this.pointer = { x:0,y:0,isDown:false, worldX:0, worldY:0 };
+    this._events = new EventEmitter();
     this._down = (e) => this.keys.add(e.key?.toLowerCase());
     this._up = (e) => this.keys.delete(e.key?.toLowerCase());
-    this._pdown = (e) => { this.pointer.isDown=true; this.pointer.x=e.clientX??0; this.pointer.y=e.clientY??0; this.pointer.worldX=this.pointer.x; this.pointer.worldY=this.pointer.y; };
-    this._pup = () => { this.pointer.isDown=false; };
+    this._pdown = (e) => { this.pointer.isDown=true; this.pointer.x=e.clientX??0; this.pointer.y=e.clientY??0; this.pointer.worldX=this.pointer.x; this.pointer.worldY=this.pointer.y; this._events.emit('pointerdown', this.pointer); };
+    this._pup = () => { this.pointer.isDown=false; this._events.emit('pointerup', this.pointer); };
     target.addEventListener?.('keydown', this._down);
     target.addEventListener?.('keyup', this._up);
     target.addEventListener?.('pointerdown', this._pdown);
     target.addEventListener?.('pointerup', this._pup);
   }
+  on(k,cb){ this._events.on(k,cb); }
   keyboard = {
     createCursorKeys: () => {
       const self=this; return {
