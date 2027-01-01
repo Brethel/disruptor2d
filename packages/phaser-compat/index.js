@@ -35,11 +35,15 @@ class ArcadePhysics {
   setBounds(x,y,width,height){ this.bounds={x,y,width,height}; this.width=width; this.height=height; }
   add = {
     staticGroup: () => this.scene.add.staticGroup(),
+    group: (config) => this.scene.add.group(),
     sprite: (x,y,key) => this.scene.add.sprite(x,y,key),
     image: (x,y,key) => this.scene.add.image(x,y,key),
+    staticImage: (x,y,key) => { const o=this.scene.add.image(x,y,key); return this.existing(o,true); },
+    staticSprite: (x,y,key) => { const o=this.scene.add.sprite(x,y,key); return this.existing(o,true); },
     existing: (obj, isStatic = false) => {
-      const handle = this.world.addBody({ x: obj.x, y: obj.y, width: obj.width ?? 32, height: obj.height ?? 32, type: isStatic ? 'static' : 'dynamic', solid: !!obj._solid });
+      const handle = this.world.addBody({ x: obj.x, y: obj.y, width: obj.width ?? 32, height: obj.height ?? 32, type: isStatic ? 'static' : 'dynamic', solid: !!obj._solid || isStatic });
       obj.body = new ArcadeBody(this.world, handle);
+      if (isStatic) obj.body.setImmovable();
       return obj;
     },
     overlap: (a, b, cb) => {
