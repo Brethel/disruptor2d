@@ -117,6 +117,7 @@ class InputPlugin {
         get down(){ return { isDown: self.keys.has('arrowdown') }; },
       };
     },
+    addKey: (key) => { const self=this; return { get isDown(){ return self.keys.has(String(key).toLowerCase()); } }; },
     addKeys: (keys) => {
       const self=this; const out={};
       for (const [name,key] of Object.entries(keys)) out[name]={ get isDown(){ return self.keys.has(String(key).toLowerCase()); } };
