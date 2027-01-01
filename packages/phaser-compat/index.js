@@ -12,6 +12,7 @@ class ArcadeBody {
     this.blocked = { down:false, up:false, left:false, right:false };
     this.touching = { down:false, up:false, left:false, right:false };
     this.allowGravity = true;
+    this.enable = true;
   }
   setVelocity(x, y = x) {
     this.velocity.x = x; this.velocity.y = y;
@@ -193,7 +194,7 @@ export class DisruptorGame {
     // sync positions + world bounds
     const pos={x:0,y:0};
     for (const obj of this.scene.add.objects) {
-      if (obj.body) {
+      if (obj.body && obj.body.enable !== false) {
         obj.body.blocked.down=obj.body.blocked.up=obj.body.blocked.left=obj.body.blocked.right=false;
         obj.body.touching.down=obj.body.touching.up=obj.body.touching.left=obj.body.touching.right=false;
         this.world.readPosition(obj.body.handle, pos);
