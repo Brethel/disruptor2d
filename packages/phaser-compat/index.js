@@ -27,6 +27,12 @@ class ArcadeBody {
   setCircle() { return this; } // TODO: circle bodies
   setSize(w,h){ this.width=w; this.height=h; return this; }
   refreshBody(){ return this; }
+  setDrag(){ return this; }
+  setDragX(){ return this; }
+  setDragY(){ return this; }
+  setMaxVelocity(){ return this; }
+  setAngularVelocity(){ return this; }
+  setGravityY(){ return this; }
 }
 
 class ArcadePhysics {
