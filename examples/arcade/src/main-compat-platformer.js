@@ -16,7 +16,7 @@ class MainScene extends Scene {
     this.stars = this.add.group();
     for (let i = 0; i < 8; i++) { const s=this.add.rectangle(60+i*50,40,12,12,0xffdd44); this.physics.add.existing(s); this.stars.add(s); }
     this.physics.add.collider(this.player, this.platforms);
-    this.physics.add.overlap(this.player, this.stars, (_p, star) => { star.visible=false; star.dead=true; this.score+=10; this.scoreText.setText('score: '+this.score); try{this.physics.world.removeBody(star.body.handle);}catch{} this.stars.children=this.stars.children.filter(x=>!x.dead); });
+    this.physics.add.overlap(this.player, this.stars, (_p, star) => { if(star.dead) return; this.score+=10; this.scoreText.setText('score: '+this.score); star.disableBody(true,true); this.stars.children=this.stars.children.filter(x=>!x.dead); });
     this.cursors = this.input.keyboard.createCursorKeys();
   }
   update() {
