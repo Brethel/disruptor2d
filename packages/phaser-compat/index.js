@@ -129,6 +129,7 @@ class EventEmitter { constructor(){ this._m=new Map(); } on(k,cb){ (this._m.get(
 class LoaderPlugin { image(){} spritesheet(){} audio(){} on(){} start(){} }
 export class Scene {
   constructor(key) { this.key = key; this.cameras = { main: new CameraStub() }; this.time = new TimePlugin(); this.events = new EventEmitter(); this.load = new LoaderPlugin(); this.scale={width:0,height:0}; this.sys={game:null,settings:{key}}; }
+  scene = { restart: () => { this.sys?.game?._restart?.(); } };
 }
 
 export class DisruptorGame {
@@ -184,6 +185,11 @@ export class DisruptorGame {
         obj.x=pos.x; obj.y=pos.y;
       }
     }
+  }
+  async _restart(){
+    this.world.reset();
+    this.scene.add.objects.length=0;
+    await this.scene.create?.();
   }
   destroy(){ this._running=false; this.world.destroy?.(); }
 }
