@@ -40,6 +40,9 @@
     ".": {
       "types": "./packages/wasm/index.d.ts",
       "default": "./packages/wasm/index.js"
+    },
+    "./phaser-compat": {
+      "default": "./packages/phaser-compat/index.js"
     }
   },
   "types": "./packages/wasm/index.d.ts",
