@@ -37,6 +37,8 @@ class ArcadePhysics {
   setBounds(x,y,width,height){ this.bounds={x,y,width,height}; this.width=width; this.height=height; }
   enable(){}
   enableBody(){}
+  pause(){}
+  resume(){}
   add = {
     staticGroup: () => this.scene.add.staticGroup(),
     group: (config) => this.scene.add.group(),
