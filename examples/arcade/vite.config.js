@@ -16,6 +16,7 @@ export default defineConfig({
         compat: fileURLToPath(new URL('./compat.html', import.meta.url)),
         compatPlatformer: fileURLToPath(new URL('./compat-platformer.html', import.meta.url)),
         compatCollectStars: fileURLToPath(new URL('./compat-collect-stars.html', import.meta.url)),
+        compatTutorial: fileURLToPath(new URL('./compat-tutorial.html', import.meta.url)),
       },
     },
   },
