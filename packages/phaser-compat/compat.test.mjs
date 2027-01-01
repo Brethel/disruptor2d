@@ -91,3 +91,18 @@ test('compat: tutorial-style scene pattern', async () => {
   await g.step(1/60);
   assert.equal(g.scene.player.body.velocity.x, 0);
 });
+
+test('compat: platformer-style scene runs', async () => {
+  class S extends Scene {
+    create() {
+      this.platforms = this.physics.add.staticGroup();
+      this.platforms.create(100, 100, 200, 20, 0x228822);
+      this.player = this.add.rectangle(100, 60, 20, 20, 0x0f0);
+      this.physics.add.existing(this.player); this.player._solid=true; this.physics.world.setSolid(this.player.body.handle,true);
+      this.physics.add.collider(this.player, this.platforms);
+    }
+  }
+  const g = new DisruptorGame({ width: 200, height: 200, scene: S, physics:{arcade:{gravity:{x:0,y:300}}} });
+  for (let i=0;i<120;i++) await g.step(1/60);
+  assert.ok(g.scene.player.y <= 90.1);
+});
