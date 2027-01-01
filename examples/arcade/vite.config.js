@@ -14,6 +14,7 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         compat: fileURLToPath(new URL('./compat.html', import.meta.url)),
+        compatPlatformer: fileURLToPath(new URL('./compat-platformer.html', import.meta.url)),
       },
     },
   },
