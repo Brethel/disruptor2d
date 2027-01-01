@@ -35,6 +35,8 @@ class ArcadePhysics {
   setBounds(x,y,width,height){ this.bounds={x,y,width,height}; this.width=width; this.height=height; }
   add = {
     staticGroup: () => this.scene.add.staticGroup(),
+    sprite: (x,y,key) => this.scene.add.sprite(x,y,key),
+    image: (x,y,key) => this.scene.add.image(x,y,key),
     existing: (obj, isStatic = false) => {
       const handle = this.world.addBody({ x: obj.x, y: obj.y, width: obj.width ?? 32, height: obj.height ?? 32, type: isStatic ? 'static' : 'dynamic', solid: !!obj._solid });
       obj.body = new ArcadeBody(this.world, handle);
