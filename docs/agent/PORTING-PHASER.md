@@ -36,6 +36,12 @@ new DisruptorGame({ width: 480, height: 320, scene: MainScene, physics: { arcade
 - No Matter, camera follow, tilemap, sound, plugins.
 - Collision callbacks fire, but separation semantics are minimal AABB.
 
+## Proof demos
+
+- `/compat-platformer.html` — platformer/collider/gravity
+- `/compat-collect-stars.html` — collect flow
+- `/compat-tutorial.html` — Phaser-tutorial-style scene
+
 ## Migration strategy
 
 1. Start with Arcade AABB gameplay (platformer/collect/survivor).
