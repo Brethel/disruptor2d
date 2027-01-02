@@ -21,7 +21,8 @@
     "test:contracts": "node --test examples/arcade/test/*.test.js",
     "test:replay": "node packages/wasm/replay-cli.mjs packages/wasm/fixtures/*.json",
     "pack:check": "npm pack --dry-run",
-    "bench:compat": "node bench/runtime/run-compat.mjs"
+    "bench:compat": "node bench/runtime/run-compat.mjs",
+    "test:pack": "node scripts/smoke-pack.mjs"
   },
   "devDependencies": {
     "vite": "8.4.6"
