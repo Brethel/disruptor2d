@@ -177,7 +177,7 @@ export class DisruptorGame {
   }
   async _init() {
     const world = await createWasmWorld({ capacity: 512, fixedDt: 1/60 });
-    const g = this.config.physics?.arcade?.gravity ?? {x:0,y:0};
+    const gg = this.config.physics?.arcade?.gravity ?? {}; const g = { x: gg.x ?? 0, y: gg.y ?? 0 };
     this.scene.physics = new ArcadePhysics(world, this.config.width ?? 800, this.config.height ?? 600, g, this.scene);
 
     this.world = world;
