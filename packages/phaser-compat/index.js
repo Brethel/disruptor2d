@@ -173,7 +173,7 @@ export class DisruptorGame {
     this.scene.add = new GameObjectFactory(this.scene);
     this.scene.input = new InputPlugin();
     this._running = false;
-    this._ready = this._init();
+    this.game=this; this._ready = this._init();
   }
   async _init() {
     const world = await createWasmWorld({ capacity: 512, fixedDt: 1/60 });
